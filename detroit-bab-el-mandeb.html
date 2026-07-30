@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bab el-Mandeb — Atlas des peuples du détroit</title>
+<meta name="description" content="Carte ethnolinguistique du détroit de Bab el-Mandeb : Afar, Issa, Tigrinya, Tihami, Muhamasheen, Somaliens du Yémen — territoires, effectifs, sources.">
+<style>
+/* ============================================================
+   BAB EL-MANDEB — ATLAS DES PEUPLES DU DÉTROIT
+   Identité : carte marine de nuit. Terres parchemin, mers pétrole.
+   Palette : encre #0B1A21 · pétrole #10303E · parchemin #E9DFC9
+             ocre-sel #E0A33E · bleu-détroit #56B4C8
+   Type : serif ancien (titres, hydronymes) · sans système (texte)
+          mono (chiffres, coordonnées)
+   ============================================================ */
+:root{
+  --ink:#08141A;          /* fond page */
+  --ink-2:#0D1F28;        /* surfaces */
+  --ink-3:#132B36;        /* surfaces hautes */
+  --line:#20404E;         /* filets */
+  --sea:#10303E;
+  --sea-deep:#0A1F2A;
+  --paper:#E9DFC9;        /* terres */
+  --paper-2:#DED2B7;
+  --text:#E6EDF0;
+  --text-2:#9FB4BE;
+  --text-3:#6E8894;
+  --ocre:#E0A33E;
+  --strait:#56B4C8;
+  --alert:#E2685F;
+  --serif:"Hoefler Text","Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --maxw:1240px;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{
+  margin:0;background:var(--ink);color:var(--text);
+  font-family:var(--sans);font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1200px 600px at 70% -10%,rgba(86,180,200,.10),transparent 60%);
+}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;text-wrap:balance;margin:0}
+a{color:var(--strait);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- en-tête ---------- */
+header.masthead{border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(16,48,62,.55),transparent)}
+.masthead .wrap{padding-top:44px;padding-bottom:34px}
+.kicker{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(2.1rem,5.4vw,3.7rem);line-height:1.02;letter-spacing:-.01em}
+h1 .ar{font-size:.62em;color:var(--ocre);display:inline-block;margin-left:.35em;vertical-align:.06em}
+.standfirst{max-width:60ch;color:var(--text-2);font-size:1.06rem;margin-top:16px}
+.facts{display:flex;flex-wrap:wrap;gap:0;margin-top:30px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.fact{flex:1 1 190px;padding:14px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fact b{display:block;font-family:var(--mono);font-size:1.42rem;color:var(--ocre);font-weight:500;line-height:1.2}
+.fact span{display:block;font-size:.78rem;color:var(--text-3);margin-top:3px}
+
+/* ---------- carte ---------- */
+.mapsection{margin-top:34px}
+.mapbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--line)}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font-family:var(--mono);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;
+  background:var(--ink-2);color:var(--text-2);border:1px solid var(--line);border-radius:2px;
+  padding:7px 11px;cursor:pointer;transition:.15s}
+.btn:hover{color:var(--text);border-color:var(--strait)}
+.btn[aria-pressed="true"]{background:var(--strait);border-color:var(--strait);color:#04161C}
+.btn.ghost[aria-pressed="true"]{background:transparent;color:var(--ocre);border-color:var(--ocre)}
+
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:0;border:1px solid var(--line);border-top:none}
+.mapstage{position:relative;background:var(--sea-deep);min-height:420px;overflow:hidden;touch-action:none}
+#map{display:block;width:100%;height:auto;cursor:grab}
+#map.dragging{cursor:grabbing}
+.maphint{position:absolute;left:12px;bottom:10px;background:rgba(8,20,26,.72);padding:4px 9px;border-radius:2px;font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;
+  color:rgba(230,237,240,.62);pointer-events:none;text-transform:uppercase}
+.legend{background:var(--ink-2);border-left:1px solid var(--line);padding:16px 16px 20px;overflow-y:auto;max-height:760px}
+.legend h3{font-size:.78rem;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);
+  margin:0 0 10px;font-weight:400}
+.legend h3+h3{margin-top:20px}
+.lg{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;
+  color:var(--text-2);padding:5px 6px;border-radius:3px;cursor:pointer;font:inherit;font-size:.8rem;line-height:1.35}
+.lg:hover{background:var(--ink-3);color:var(--text)}
+.lg[aria-pressed="true"]{background:var(--ink-3);color:var(--text)}
+.sw{width:14px;height:14px;border-radius:2px;flex:0 0 auto;margin-top:2px;border:1px solid rgba(255,255,255,.25)}
+.lg small{display:block;color:var(--text-3);font-family:var(--mono);font-size:.66rem;letter-spacing:.02em}
+.lgkey{display:flex;gap:9px;align-items:center;font-size:.76rem;color:var(--text-2);padding:3px 6px}
+.lgkey svg{flex:0 0 auto}
+
+#tip{position:fixed;z-index:60;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:rgba(8,20,26,.96);border:1px solid var(--line);border-left:3px solid var(--ocre);
+  padding:9px 12px;max-width:280px;font-size:.8rem;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.55)}
+#tip b{display:block;font-family:var(--serif);font-size:1rem;color:#fff;margin-bottom:3px}
+#tip .p{font-family:var(--mono);color:var(--ocre);font-size:.76rem}
+#tip .w{color:var(--text-3);font-size:.72rem;margin-top:3px}
+
+/* ---------- sections ---------- */
+section{padding:64px 0 0}
+.shead{border-top:1px solid var(--line);padding-top:22px;margin-bottom:28px;
+  display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+.shead h2{font-size:clamp(1.5rem,3vw,2.1rem)}
+.shead p{margin:0;color:var(--text-2);max-width:58ch;font-size:.95rem}
+
+/* fiches */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line)}
+.card{background:var(--ink-2);padding:20px 20px 22px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:20px}
+.card.hl{background:var(--ink-3);box-shadow:inset 3px 0 0 var(--ocre)}
+.card .top{display:flex;gap:10px;align-items:flex-start}
+.card .dot{width:12px;height:12px;border-radius:2px;margin-top:6px;flex:0 0 auto}
+.card h3{font-size:1.28rem;line-height:1.15}
+.card .endo{font-family:var(--mono);font-size:.7rem;color:var(--text-3);letter-spacing:.04em}
+.card .pop{font-family:var(--mono);font-size:1.12rem;color:var(--ocre);font-variant-numeric:tabular-nums}
+.card .popnote{font-size:.74rem;color:var(--text-3);margin-top:-6px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.82rem}
+.card dt{color:var(--text-3);font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;padding-top:3px}
+.card dd{margin:0;color:var(--text-2)}
+.brk{border-top:1px dashed var(--line);padding-top:9px;font-size:.79rem;color:var(--text-2)}
+.brk div{display:flex;justify-content:space-between;gap:14px;padding:2px 0;align-items:baseline}
+.brk span:first-child{flex:1 1 auto;min-width:0}
+.brk span:last-child{font-family:var(--mono);color:var(--text);text-align:right;flex:0 1 auto}
+.brk em{display:block;color:var(--text-3);font-style:normal;font-size:.7rem}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:6px}
+.tag{font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;
+  border:1px solid var(--line);color:var(--text-3);padding:2px 6px;border-radius:2px}
+.tag.c-haute{border-color:#3d7a5a;color:#7fc9a0}
+.tag.c-moyenne{border-color:#7a6a2e;color:#d9bd63}
+.tag.c-faible{border-color:#7a3f3a;color:#e2938c}
+
+/* graphique */
+.chart{border:1px solid var(--line);background:var(--ink-2);padding:22px}
+.crow{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) 132px;gap:14px;align-items:center;
+  padding:3px 0;font-size:.84rem;border-radius:2px}
+.crow:hover{background:var(--ink-3)}
+.crow .cn{display:flex;align-items:center;gap:8px;color:var(--text-2)}
+.crow .cn i{width:9px;height:9px;border-radius:2px;flex:0 0 auto;display:block}
+.track{position:relative;height:16px;background:linear-gradient(var(--ink-3),var(--ink-3)) center/100% 1px no-repeat}
+.track::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 25%);opacity:.5}
+.bar{position:absolute;top:2px;height:12px;border-radius:3px;background:var(--strait);opacity:.85}
+.bar.est{background:repeating-linear-gradient(135deg,var(--strait) 0 5px,rgba(86,180,200,.35) 5px 10px)}
+.crow .cv{font-family:var(--mono);font-size:.78rem;color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) 132px;gap:14px;
+  font-family:var(--mono);font-size:.64rem;color:var(--text-3);margin-top:8px}
+.axis .ticks{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px}
+
+/* tableaux */
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;min-width:640px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);
+  background:var(--ink-2);position:sticky;top:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover{background:var(--ink-2)}
+
+/* notes / sources */
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+.note{border-left:2px solid var(--line);padding-left:16px;color:var(--text-2);font-size:.9rem}
+.note h4{font-size:1.02rem;margin-bottom:6px;color:var(--text)}
+ol.src{font-size:.82rem;color:var(--text-2);padding-left:22px}
+ol.src li{margin-bottom:6px}
+footer{margin-top:70px;border-top:1px solid var(--line);padding:26px 0 60px;color:var(--text-3);font-size:.78rem}
+
+@media (max-width:900px){
+  .mapgrid{grid-template-columns:1fr}
+  .legend{border-left:none;border-top:1px solid var(--line);max-height:none}
+  .crow,.axis{grid-template-columns:minmax(96px,1fr) minmax(0,1.4fr) 96px;font-size:.78rem}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .btnrow,.maphint,#tip{display:none}
+  .mapgrid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="kicker">
+      <span class="eyebrow">Corne de l'Afrique · Péninsule arabique</span>
+      <span class="eyebrow" style="color:var(--strait)">12°35′ N — 43°20′ E</span>
+    </div>
+    <h1>Les peuples du détroit<span class="ar">باب المندب</span></h1>
+    <p class="standfirst">Trente kilomètres d'eau séparent l'Arabie de l'Afrique — et relient une vingtaine de
+      peuples, clans et communautés que les frontières de 1897, 1935 et 1993 ont découpés sans jamais les séparer.
+      Cartographie des territoires, des effectifs et de leur degré d'incertitude.</p>
+    <div class="facts">
+      <div class="fact"><b>≈ 30 km</b><span>Largeur au plus étroit — Ras Siyyan ↔ Ras Menheli</span></div>
+      <div class="fact"><b>4</b><span>États riverains : Yémen, Djibouti, Érythrée, Somaliland <em>de facto</em></span></div>
+      <div class="fact"><b>21</b><span>Peuples et communautés cartographiés</span></div>
+      <div class="fact"><b>506 600</b><span>Mouvements migratoires sur la route orientale en 2025 (OIM)</span></div>
+      <div class="fact"><b>1998</b><span>Sentence arbitrale CPA sur les îles Hanish</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap mapsection">
+  <div class="mapbar">
+    <div class="btnrow" id="views">
+      <button class="btn" data-view="region" aria-pressed="true">Région</button>
+      <button class="btn" data-view="detroit" aria-pressed="false">Le détroit</button>
+      <button class="btn" data-view="corne" aria-pressed="false">Corne</button>
+      <button class="btn" data-view="yemen" aria-pressed="false">Yémen</button>
+    </div>
+    <div class="btnrow" id="layers">
+      <button class="btn ghost" data-layer="peoples" aria-pressed="true">Peuples</button>
+      <button class="btn ghost" data-layer="cities" aria-pressed="true">Villes</button>
+      <button class="btn ghost" data-layer="flows" aria-pressed="true">Flux</button>
+      <button class="btn ghost" data-layer="camps" aria-pressed="true">Camps</button>
+      <button class="btn ghost" data-layer="disputes" aria-pressed="true">Différends</button>
+      <button class="btn ghost" data-layer="history" aria-pressed="false">Histoire</button>
+      <button class="btn ghost" data-layer="creed" aria-pressed="false">Confessions</button>
+      <button class="btn" id="dl">SVG</button>
+    </div>
+  </div>
+
+  <div class="mapgrid">
+    <div class="mapstage">
+      <svg id="map" role="img" aria-label="Carte ethnolinguistique du détroit de Bab el-Mandeb"></svg>
+      <div class="maphint">Molette : zoom · glisser : déplacer · survol : données</div>
+    </div>
+    <aside class="legend" id="legend"></aside>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section id="fiches">
+    <div class="shead">
+      <h2>Les vingt et une entrées</h2>
+      <p>Chaque fiche porte son effectif, sa fourchette, l'année et la source. L'étiquette de fiabilité
+        signale ce que la donnée vaut réellement : le dernier recensement yéménite date de 2004, le
+        djiboutien de 2009, et l'Érythrée n'en a jamais publié depuis son indépendance.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="effectifs">
+    <div class="shead">
+      <h2>Ordres de grandeur</h2>
+      <p>Fourchettes basse et haute des estimations disponibles. La barre hachurée signale une fourchette
+        large, c'est-à-dire une population dont personne ne connaît vraiment le nombre.</p>
+    </div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section id="mobilites">
+    <div class="shead">
+      <h2>Le détroit comme passage</h2>
+      <p>Le détroit n'est pas seulement une frontière entre des peuples : c'est le tronçon maritime de la
+        « route orientale », première route migratoire mixte d'Afrique de l'Est.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Flux ou communauté</th><th>Effectif</th><th>Période</th><th>Lieu</th><th>Source</th></tr></thead>
+        <tbody id="flowrows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="methode">
+    <div class="shead">
+      <h2>Méthode, limites et sources</h2>
+      <p>Ce que cette carte dit — et ce qu'elle ne peut pas dire.</p>
+    </div>
+    <div class="cols2">
+      <div>
+        <div class="note">
+          <h4>Des territoires, pas des frontières</h4>
+          <p>Les aires colorées figurent des <em>aires de peuplement principal</em>, généralisées à partir de la
+            littérature ethnographique et administrative. Elles ne sont ni des frontières, ni des titres, ni des
+            revendications. Les peuples pastoraux — Afar, Issa, Rashaida — se déplacent saisonnièrement ; les
+            franges se recouvrent (Issa/Gadabuursi, Afar/Saho, Tihama/hautes terres) et les villes sont partout
+            plurielles. Aden, Djibouti, Assab et Hodeïda sont des villes de mélange, pas des villes de groupe.</p>
+        </div>
+        <div class="note" style="margin-top:22px">
+          <h4>Pourquoi les chiffres divergent autant</h4>
+          <p>Trois raisons se cumulent : l'ancienneté des recensements (Yémen 2004, Djibouti 2009, Éthiopie 2007
+            avec projections), l'absence de question ethnique dans plusieurs d'entre eux, et l'enjeu politique
+            direct du dénombrement — la clé de répartition du pouvoir à Djibouti, la reconnaissance des
+            Muhamasheen au Yémen, la légitimité du Somaliland. Quand deux sources sérieuses s'opposent, les deux
+            bornes sont affichées plutôt qu'une moyenne trompeuse.</p>
+        </div>
+        <div class="note" style="margin-top:22px">
+          <h4>Précision géographique</h4>
+          <p>Traits de côte et frontières d'État : Natural Earth 1:10 m, projection Mercator, généralisation
+            à ≈ 130 m. Les emplacements de camps de réfugiés et les aires de peuplement sont approchés ;
+            les villes sont positionnées à leurs coordonnées réelles.</p>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-family:var(--serif);font-size:1.02rem;margin-bottom:8px">Sources</h4>
+        <ol class="src" id="srclist"></ol>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="cols2">
+      <div>Carte et compilation de données — juillet 2026. Fond de carte : Natural Earth (domaine public).
+        Réutilisation libre avec mention des sources primaires listées ci-dessus.</div>
+      <div style="text-align:right">Bab el-Mandeb · <span class="num">12°35′N 43°20′E</span></div>
+    </div>
+  </footer>
+</div>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================================
+   1. FOND DE CARTE — Natural Earth 10 m, Mercator, pré-projeté en unités SVG
+   ========================================================================= */
+const GEO = {"meta": {"lon0": 38.6, "lon1": 48.4, "lat0": 9.2, "lat1": 17.45, "w": 1600.0, "h": 1385.54, "scale": 163.26530612244903, "my0": 9.239790401247294, "my1": 17.72619692436769}, "paths": {"Ethiopia": "M0.0,512.0 1.1,511.8 11.2,506.5 14.4,506.6 17.3,507.6 20.3,507.9 23.3,507.6 26.4,506.9 36.2,502.8 43.4,502.1 46.5,500.0 51.8,495.0 58.6,491.8 62.0,489.7 64.3,486.7 64.8,483.6 64.5,480.4 64.8,477.6 66.9,475.5 67.1,476.1 73.0,476.8 77.6,477.9 79.3,478.5 82.8,480.8 86.1,483.8 88.9,487.3 91.2,490.9 95.9,504.9 99.3,511.1 103.4,511.1 106.9,505.4 109.1,503.3 113.2,502.7 122.1,504.1 125.2,503.9 138.5,500.2 145.2,496.9 148.1,493.0 149.4,489.6 152.2,489.6 155.5,491.5 157.9,493.6 162.3,498.6 171.6,501.6 176.0,502.0 185.3,500.4 190.5,500.2 195.4,501.9 199.9,504.7 208.5,512.2 211.0,513.4 214.1,514.0 217.3,513.1 222.3,508.8 225.3,508.0 232.4,509.3 234.7,509.2 242.8,506.8 245.6,506.8 260.3,510.4 267.4,513.3 273.8,517.1 297.4,539.2 306.9,544.1 324.2,552.5 328.8,554.0 343.6,556.1 354.7,560.3 364.6,567.4 399.0,606.7 423.2,649.9 428.1,654.8 478.5,687.1 508.0,711.6 514.4,718.3 520.0,725.6 525.2,734.3 537.8,761.9 546.4,773.9 559.1,782.2 568.4,786.0 577.5,791.1 585.3,797.9 595.9,816.1 609.3,834.3 617.1,842.6 607.2,855.9 602.2,866.8 580.5,896.7 578.0,902.7 576.7,904.8 572.9,906.7 571.1,908.7 564.5,921.0 544.7,949.2 540.6,952.8 536.5,954.4 535.1,955.4 534.2,957.8 532.6,959.9 526.2,962.8 523.8,964.4 521.2,969.7 519.0,982.3 514.1,997.5 514.3,1006.6 518.5,1025.7 520.5,1043.8 520.1,1075.8 519.1,1082.9 516.1,1087.7 518.2,1090.3 522.2,1091.9 541.5,1095.8 542.5,1097.7 543.5,1098.5 544.9,1098.7 546.5,1097.2 547.6,1096.8 556.9,1096.4 561.4,1095.3 566.4,1090.1 570.8,1088.6 579.8,1087.7 588.2,1089.6 591.3,1089.6 593.5,1089.1 599.3,1086.4 605.0,1086.3 610.4,1084.4 614.1,1085.0 616.6,1085.9 619.1,1086.0 622.6,1084.4 633.4,1077.2 648.1,1072.7 655.6,1072.1 667.2,1074.9 671.1,1075.0 674.2,1076.2 678.3,1085.3 681.1,1087.6 684.8,1088.4 691.5,1089.1 697.7,1090.6 700.1,1089.8 701.7,1087.7 703.4,1086.3 705.9,1087.2 703.9,1090.8 702.2,1097.6 701.0,1100.4 698.3,1102.7 691.4,1105.6 688.9,1108.2 685.9,1116.8 683.4,1119.5 677.5,1124.3 675.6,1127.0 674.1,1131.0 672.5,1137.7 671.3,1141.0 669.3,1143.8 666.2,1145.6 662.9,1146.6 660.8,1148.2 661.0,1151.7 664.3,1159.1 668.6,1166.0 677.6,1174.8 680.1,1178.1 681.9,1182.6 684.0,1197.8 687.0,1208.4 691.6,1218.6 695.9,1223.7 711.5,1233.9 715.4,1237.9 718.3,1242.8 720.4,1248.2 721.8,1253.7 724.9,1261.4 729.4,1265.9 735.4,1268.3 742.8,1269.6 748.9,1272.4 752.1,1277.7 756.8,1304.1 759.0,1310.7 762.6,1314.6 767.0,1315.8 768.3,1316.4 769.9,1318.1 772.5,1323.5 774.1,1324.9 777.4,1327.1 778.9,1328.6 782.6,1336.1 783.6,1339.1 784.0,1344.6 784.7,1347.7 786.8,1350.3 807.9,1363.0 810.9,1363.3 814.9,1361.8 817.5,1361.6 819.8,1362.9 844.5,1385.5 0.0,1385.5Z", "Somaliland": "M844.5,1385.5 819.8,1362.9 817.5,1361.6 814.9,1361.8 810.9,1363.3 807.9,1363.0 786.8,1350.3 784.7,1347.7 784.0,1344.6 783.6,1339.1 782.6,1336.1 778.9,1328.6 777.4,1327.1 774.1,1324.9 772.5,1323.5 769.9,1318.1 768.3,1316.4 767.0,1315.8 762.6,1314.6 759.0,1310.7 756.8,1304.1 752.1,1277.7 748.9,1272.4 742.8,1269.6 735.4,1268.3 729.4,1265.9 724.9,1261.4 721.8,1253.7 720.4,1248.2 718.3,1242.8 715.4,1237.9 711.5,1233.9 695.9,1223.7 691.6,1218.6 687.0,1208.4 684.0,1197.8 681.9,1182.6 680.1,1178.1 677.6,1174.8 668.6,1166.0 664.3,1159.1 661.0,1151.7 660.8,1148.2 662.9,1146.6 666.2,1145.6 669.3,1143.8 671.3,1141.0 672.5,1137.7 674.1,1131.0 675.6,1127.0 677.5,1124.3 683.4,1119.5 685.9,1116.8 688.9,1108.2 691.4,1105.6 698.3,1102.7 701.0,1100.4 702.2,1097.6 703.9,1090.8 705.9,1087.2 757.7,1005.8 759.6,1008.3 761.9,1010.1 765.4,1010.4 764.5,1004.0 766.9,1006.7 770.6,1012.8 773.8,1016.1 775.9,1017.2 779.8,1021.8 782.7,1022.9 785.9,1023.6 790.8,1027.2 793.4,1028.6 794.5,1025.8 796.4,1023.8 798.3,1023.6 799.1,1026.3 796.6,1041.8 798.1,1047.3 801.0,1052.3 804.8,1056.0 808.5,1057.1 809.6,1057.7 810.3,1058.7 811.1,1061.2 813.6,1064.5 815.0,1069.1 819.2,1075.2 826.0,1089.0 841.7,1104.6 853.8,1119.8 868.9,1132.9 886.2,1144.8 897.6,1155.3 906.1,1160.3 926.4,1177.3 938.4,1184.3 945.2,1187.2 957.6,1186.5 970.0,1187.9 977.3,1189.4 984.1,1188.3 989.7,1186.3 1004.2,1182.1 1021.2,1184.3 1028.5,1184.8 1038.7,1184.1 1043.9,1179.6 1042.9,1176.7 1045.1,1176.7 1063.1,1165.9 1070.6,1163.3 1086.1,1153.4 1097.2,1143.2 1100.0,1141.7 1102.8,1142.1 1105.8,1143.1 1109.0,1143.8 1111.7,1143.6 1117.6,1142.2 1124.4,1139.4 1129.2,1136.6 1133.5,1133.3 1138.5,1127.2 1140.6,1125.9 1153.0,1121.8 1154.8,1120.9 1158.3,1116.6 1160.2,1114.8 1163.2,1114.1 1165.4,1113.0 1167.9,1108.3 1170.5,1107.3 1176.0,1107.8 1178.3,1108.8 1180.6,1110.7 1183.1,1114.9 1184.6,1116.3 1187.3,1116.4 1186.6,1113.4 1189.3,1113.4 1204.5,1120.4 1210.2,1121.1 1215.9,1122.7 1218.6,1123.8 1224.9,1125.1 1230.6,1124.2 1242.0,1120.9 1246.9,1121.5 1251.1,1124.1 1258.3,1131.7 1262.9,1135.3 1268.6,1137.4 1274.9,1138.3 1281.3,1138.0 1286.9,1136.7 1289.8,1135.5 1294.3,1132.5 1299.7,1131.6 1304.3,1129.7 1310.9,1129.4 1313.7,1129.0 1315.9,1127.9 1321.5,1123.3 1335.9,1116.7 1342.4,1111.5 1349.5,1108.3 1352.9,1103.9 1354.1,1103.4 1356.3,1103.1 1372.7,1097.2 1384.9,1087.8 1393.0,1081.1 1398.8,1075.0 1400.9,1073.6 1408.4,1071.4 1414.4,1066.9 1431.3,1058.3 1434.5,1057.1 1437.7,1056.3 1442.8,1057.1 1451.3,1054.9 1456.8,1055.9 1482.1,1069.1 1487.4,1070.2 1496.7,1065.4 1517.2,1065.0 1526.2,1066.2 1556.0,1064.3 1560.9,1062.8 1563.0,1060.9 1566.7,1055.9 1569.9,1054.4 1570.6,1051.9 1572.1,1051.3 1576.3,1051.2 1579.4,1050.3 1582.7,1050.0 1584.4,1049.2 1585.4,1048.0 1586.7,1044.5 1588.8,1042.3 1590.7,1041.2 1595.6,1040.1 1600.0,1039.6 1600.0,1385.5Z", "Djibouti": "M757.7,1005.8 705.9,1087.2 703.4,1086.3 701.7,1087.7 700.1,1089.8 697.7,1090.6 691.5,1089.1 684.8,1088.4 681.1,1087.6 678.3,1085.3 674.2,1076.2 671.1,1075.0 667.2,1074.9 655.6,1072.1 648.1,1072.7 633.4,1077.2 622.6,1084.4 619.1,1086.0 616.6,1085.9 614.1,1085.0 610.4,1084.4 605.0,1086.3 599.3,1086.4 593.5,1089.1 591.3,1089.6 588.2,1089.6 579.8,1087.7 570.8,1088.6 566.4,1090.1 561.4,1095.3 556.9,1096.4 547.6,1096.8 546.5,1097.2 544.9,1098.7 543.5,1098.5 542.5,1097.7 541.5,1095.8 522.2,1091.9 518.2,1090.3 516.1,1087.7 519.1,1082.9 520.1,1075.8 520.5,1043.8 518.5,1025.7 514.3,1006.6 514.1,997.5 519.0,982.3 521.2,969.7 523.8,964.4 526.2,962.8 532.6,959.9 534.2,957.8 535.1,955.4 536.5,954.4 540.6,952.8 544.7,949.2 564.5,921.0 571.1,908.7 572.9,906.7 576.7,904.8 578.0,902.7 580.5,896.7 602.2,866.8 607.2,855.9 617.1,842.6 625.5,833.5 628.3,833.0 632.8,834.1 640.3,837.5 665.8,860.3 668.0,857.1 673.9,855.5 677.5,850.7 682.4,849.8 684.4,848.7 685.4,844.2 683.9,839.0 683.3,834.0 690.4,827.2 694.2,818.2 697.0,815.8 698.4,816.0 700.4,817.6 702.1,817.4 737.6,802.1 740.2,803.9 743.0,810.2 744.8,813.0 760.8,831.3 764.6,837.5 766.9,839.9 769.5,840.6 772.1,838.8 772.1,844.6 772.4,847.5 773.3,850.3 777.2,856.4 777.7,859.4 777.9,865.8 778.4,869.2 779.4,871.5 785.5,880.0 786.0,882.8 785.5,892.6 786.7,905.2 785.9,910.5 783.5,915.5 779.9,919.6 775.6,922.4 769.9,923.6 765.4,925.8 762.2,926.4 755.2,926.6 752.1,927.4 746.8,931.3 734.2,946.3 729.7,948.7 728.9,949.9 728.3,952.2 727.4,953.2 725.1,954.0 716.2,954.4 713.9,955.3 711.4,957.0 709.0,958.1 704.6,956.5 701.5,957.0 686.3,962.5 682.0,965.1 678.2,969.1 666.8,990.1 665.7,991.5 664.2,992.4 659.1,993.9 657.6,993.9 653.7,993.2 648.0,993.2 647.1,992.6 645.6,990.4 644.7,989.8 641.1,990.0 639.2,991.4 639.2,992.6 641.3,992.1 642.0,995.7 642.1,999.9 643.1,1003.3 648.4,1005.4 651.7,1008.4 653.7,1009.2 655.9,1008.7 658.5,1006.3 660.4,1005.7 664.9,1007.2 666.4,1006.4 667.3,1004.3 666.2,1003.0 664.6,1002.1 663.7,1001.2 665.2,998.4 668.4,996.1 675.9,993.2 686.9,991.9 690.5,991.0 693.5,988.3 694.8,987.8 698.0,989.8 725.0,989.5 728.5,988.8 731.7,988.9 735.2,991.0 738.5,990.2 741.4,985.7 743.2,985.2 744.1,986.9 746.5,996.6 748.4,999.4 750.2,1000.7 755.3,1003.5 757.7,1005.8Z", "Eritrea": "M737.6,802.1 702.1,817.4 700.4,817.6 698.4,816.0 697.0,815.8 694.2,818.2 690.4,827.2 683.3,834.0 683.9,839.0 685.4,844.2 684.4,848.7 682.4,849.8 677.5,850.7 673.9,855.5 668.0,857.1 665.8,860.3 640.3,837.5 632.8,834.1 628.3,833.0 625.5,833.5 617.1,842.6 609.3,834.3 595.9,816.1 585.3,797.9 577.5,791.1 568.4,786.0 559.1,782.2 546.4,773.9 537.8,761.9 525.2,734.3 520.0,725.6 514.4,718.3 508.0,711.6 478.5,687.1 428.1,654.8 423.2,649.9 399.0,606.7 364.6,567.4 354.7,560.3 343.6,556.1 328.8,554.0 324.2,552.5 306.9,544.1 297.4,539.2 273.8,517.1 267.4,513.3 260.3,510.4 245.6,506.8 242.8,506.8 234.7,509.2 232.4,509.3 225.3,508.0 222.3,508.8 217.3,513.1 214.1,514.0 211.0,513.4 208.5,512.2 199.9,504.7 195.4,501.9 190.5,500.2 185.3,500.4 176.0,502.0 171.6,501.6 162.3,498.6 157.9,493.6 155.5,491.5 152.2,489.6 149.4,489.6 148.1,493.0 145.2,496.9 138.5,500.2 125.2,503.9 122.1,504.1 113.2,502.7 109.1,503.3 106.9,505.4 103.4,511.1 99.3,511.1 95.9,504.9 91.2,490.9 88.9,487.3 86.1,483.8 82.8,480.8 79.3,478.5 77.6,477.9 73.0,476.8 67.1,476.1 66.9,475.5 64.8,477.6 64.5,480.4 64.8,483.6 64.3,486.7 62.0,489.7 58.6,491.8 51.8,495.0 46.5,500.0 43.4,502.1 36.2,502.8 26.4,506.9 23.3,507.6 20.3,507.9 17.3,507.6 14.4,506.6 11.2,506.5 1.1,511.8 0.0,512.0 0.0,0.0 48.6,0.0 53.7,9.0 57.7,23.6 59.5,27.0 57.6,33.6 60.6,38.8 65.1,43.4 67.3,48.7 68.2,55.3 69.6,61.0 74.4,71.1 75.2,74.4 75.7,81.3 76.5,84.8 79.1,89.7 80.0,96.7 80.8,99.5 86.2,111.9 89.7,125.2 87.5,124.0 90.8,131.7 91.7,135.4 92.0,140.3 89.0,143.5 91.6,151.3 90.9,155.7 89.7,154.5 89.9,157.2 91.5,157.9 93.3,157.9 94.2,158.5 94.0,164.4 94.2,166.0 96.2,170.4 96.4,172.5 96.2,179.2 96.4,181.3 98.5,185.6 98.8,187.7 97.5,194.0 97.5,196.5 102.5,218.6 103.2,226.2 103.8,228.7 107.6,237.2 113.3,259.3 116.5,265.2 126.2,271.2 127.8,273.9 129.0,275.0 135.0,277.7 136.7,279.1 136.7,281.3 134.9,284.9 134.4,286.7 134.9,288.6 137.3,291.2 137.8,292.5 138.0,297.0 138.9,299.7 143.3,304.7 140.5,305.0 138.6,306.6 137.9,309.1 138.9,311.8 139.6,310.3 141.1,308.6 142.8,307.8 144.5,309.3 144.1,312.5 141.0,314.1 135.5,314.5 135.9,316.1 138.9,320.9 140.0,327.8 142.3,328.7 146.1,329.0 149.7,328.6 151.2,327.3 152.5,325.3 155.4,324.8 158.7,325.5 161.2,326.7 165.1,332.0 173.6,359.8 174.3,360.4 177.4,361.5 178.1,362.1 178.5,365.1 179.4,367.9 180.8,370.3 182.6,372.0 180.1,381.2 179.3,395.7 179.7,396.4 181.2,397.5 181.6,398.1 182.1,400.7 183.7,402.1 185.8,402.2 188.1,401.0 189.7,404.1 191.6,404.6 194.2,403.9 197.8,403.3 198.9,402.4 199.8,400.5 200.2,398.3 200.0,396.9 199.1,395.4 199.8,394.3 201.7,392.9 204.8,387.3 205.2,384.0 201.9,378.3 200.2,371.5 198.8,369.1 196.6,369.0 195.3,371.6 194.2,373.1 192.8,369.6 192.4,366.3 192.8,357.5 191.6,350.6 192.0,348.5 193.9,347.5 194.9,346.5 196.0,340.7 197.1,339.0 199.4,340.7 200.5,340.7 201.7,336.1 202.7,336.1 202.7,338.3 204.5,336.8 206.7,333.2 208.2,331.3 210.6,335.7 213.9,339.2 229.4,352.2 231.8,353.4 236.9,354.7 240.4,357.3 241.6,359.0 242.2,360.8 241.8,362.6 240.7,364.7 236.3,368.5 232.9,376.5 234.7,376.3 236.1,376.8 237.1,377.8 237.4,379.6 237.0,380.1 235.3,380.7 235.1,381.2 235.3,382.0 236.1,382.6 237.1,384.5 241.0,387.3 241.8,388.8 242.3,391.0 245.2,397.5 244.5,403.8 245.2,405.7 247.2,405.0 249.5,405.4 251.3,406.7 252.3,409.8 253.8,410.3 254.2,411.4 254.1,412.9 253.0,416.6 254.6,419.6 258.4,421.6 270.5,425.9 273.1,427.2 274.3,428.1 275.4,431.3 277.8,430.7 281.6,427.5 285.3,426.1 287.8,422.7 289.9,418.9 292.2,416.1 292.0,418.8 292.6,421.1 294.1,422.4 296.8,421.9 297.6,420.4 297.3,418.4 297.6,416.8 302.8,415.9 304.5,417.1 303.9,418.9 304.2,420.1 307.4,421.1 308.5,423.0 310.0,423.0 312.1,421.6 313.5,419.5 312.7,418.2 312.3,416.8 312.3,413.7 313.2,414.5 314.6,417.1 319.1,418.3 319.5,419.7 319.3,422.7 320.2,424.2 321.4,425.0 323.2,424.3 324.6,424.2 327.6,424.6 329.2,425.3 329.9,426.9 330.5,433.5 331.1,434.9 335.8,436.9 335.0,434.0 336.4,433.1 340.8,433.4 342.0,434.2 342.4,435.7 341.7,436.6 339.1,435.7 338.1,436.9 345.9,445.0 346.0,444.6 346.6,444.4 347.3,444.7 348.2,446.1 348.4,447.3 348.2,451.9 346.8,455.8 346.8,457.7 348.2,459.9 352.3,462.9 353.7,464.8 353.7,468.1 357.0,466.3 358.7,466.2 360.5,466.8 360.5,463.6 364.3,465.2 373.0,464.8 377.8,467.4 382.8,471.1 387.4,472.4 398.4,472.8 417.3,477.2 419.2,477.9 421.1,480.5 423.8,486.7 425.9,489.6 438.0,498.1 441.9,502.9 444.5,508.7 445.4,514.9 446.7,517.6 452.1,520.5 453.3,521.9 457.1,526.9 459.2,533.7 462.6,537.8 470.1,544.4 474.4,549.3 475.8,551.7 477.0,554.7 478.9,562.2 480.3,564.0 482.5,565.8 487.9,569.1 490.8,571.5 493.2,574.6 499.1,585.9 500.9,592.8 502.3,595.3 512.7,598.5 514.8,598.6 520.1,596.6 522.1,596.3 523.4,597.1 526.6,602.6 529.2,605.4 530.4,606.1 532.8,606.6 534.6,606.6 539.5,605.5 542.3,606.6 548.0,610.4 550.2,611.2 552.0,612.6 554.1,621.7 560.8,626.9 561.9,629.1 562.6,629.2 566.3,634.3 567.4,636.6 569.7,637.7 571.4,643.4 572.5,645.2 574.2,645.7 577.9,643.9 578.6,644.1 579.2,645.1 583.0,648.1 585.3,654.9 589.1,657.8 589.7,658.0 590.4,660.3 591.7,660.3 592.7,659.2 592.6,658.6 591.7,658.0 588.8,653.9 587.5,652.7 587.5,651.5 590.9,651.5 591.0,647.0 588.8,645.1 586.0,643.7 582.5,643.5 581.2,643.0 581.6,642.0 583.1,641.2 585.3,641.2 590.9,645.8 596.9,653.9 602.2,656.8 603.2,660.9 603.2,667.8 605.0,673.3 606.5,675.9 608.2,676.9 609.8,678.8 611.0,683.1 613.6,702.5 615.9,706.5 616.8,714.6 616.6,715.4 617.0,715.9 622.1,718.9 625.5,719.9 632.9,720.6 636.1,720.0 638.0,718.5 640.1,713.7 642.3,714.2 642.9,715.2 643.0,716.7 643.6,718.3 646.5,720.6 646.9,722.3 648.2,724.5 656.4,731.5 662.1,741.1 664.2,742.4 667.5,742.9 670.1,744.1 674.2,747.6 675.5,750.2 677.1,759.6 679.8,765.7 681.5,776.3 682.7,778.0 685.0,778.6 687.1,777.9 691.6,775.8 693.8,780.3 697.0,783.1 701.4,784.5 707.3,784.8 705.1,788.3 706.6,788.4 709.5,787.1 709.3,786.9 712.9,784.8 714.8,782.7 716.3,780.3 717.0,776.7 718.5,775.8 717.5,774.1 717.3,772.5 717.7,771.1 718.5,769.9 723.2,773.5 725.4,775.7 727.1,779.2 732.5,783.2 733.6,785.4 733.8,790.4 734.2,792.9 738.6,800.8 737.6,802.1ZM291.7,308.1 294.1,308.2 294.9,308.6 296.2,315.4 295.2,318.5 292.9,319.8 289.5,318.0 286.8,317.4 278.9,319.4 275.5,319.6 272.0,318.5 266.3,315.7 262.6,315.1 254.5,316.8 252.0,316.4 248.6,312.7 247.1,315.5 245.3,316.9 242.5,317.2 238.5,316.4 231.9,313.8 228.8,313.2 225.1,314.0 222.7,310.6 218.3,297.8 220.2,297.8 221.3,298.2 221.5,298.9 220.6,300.1 222.9,301.9 223.9,304.7 225.1,304.7 226.7,304.1 232.9,307.0 235.0,306.9 241.8,304.7 238.9,299.3 234.9,294.9 230.0,291.9 224.5,290.8 219.1,291.9 217.2,291.4 216.1,288.4 216.3,285.0 217.8,283.1 219.9,282.9 224.8,286.1 226.9,286.3 227.6,284.9 225.6,282.0 224.5,278.5 227.7,277.0 232.0,276.6 234.0,276.7 234.7,274.6 233.6,271.9 231.7,269.6 230.1,268.6 224.4,269.0 222.6,268.1 220.6,265.2 226.5,265.7 232.9,267.1 238.8,269.5 243.5,272.7 245.8,276.3 245.0,278.7 243.3,280.6 243.0,282.5 244.2,283.8 245.7,283.8 248.6,282.5 247.5,280.7 247.4,279.6 249.1,279.1 250.9,280.1 251.3,282.5 250.3,296.2 250.8,298.8 251.8,301.3 255.3,307.6 256.9,307.7 266.5,310.5 269.0,305.7 269.9,304.7 271.3,304.3 265.8,302.5 264.3,300.6 265.6,298.7 268.5,297.8 272.2,297.5 277.3,298.1 280.0,299.2 281.1,300.1 281.7,301.4 282.4,304.2 286.2,305.2 289.6,307.6 291.7,308.1ZM244.1,239.2 241.7,241.4 241.2,244.0 246.5,248.0 247.3,249.6 244.4,250.4 239.6,248.8 235.6,246.6 228.6,245.9 226.9,244.2 227.0,241.4 228.3,238.8 231.2,237.7 234.8,237.4 236.3,236.4 235.4,233.3 235.3,231.6 235.6,229.7 236.8,229.0 242.1,232.9 243.7,233.3 246.7,234.6 248.0,236.7 246.9,238.2 244.1,239.2Z", "Saudi Arabia": "M1466.4,0.0 1464.8,3.0 1446.2,54.6 1441.2,61.2 1402.6,83.9 1397.8,85.9 1392.5,86.6 1368.7,85.6 1366.6,84.3 1330.2,33.4 1324.1,29.9 1260.8,38.6 1115.2,23.6 1107.7,21.1 1081.2,5.6 1071.9,3.7 987.2,3.1 983.6,3.9 973.4,7.8 968.8,8.1 957.6,5.7 947.6,5.4 931.8,7.0 919.3,9.9 916.2,10.2 909.3,8.2 906.0,7.7 903.6,9.5 901.2,13.7 898.7,16.8 895.6,18.2 891.3,17.6 885.1,14.4 882.3,14.1 878.7,15.9 876.3,18.9 874.2,22.2 871.6,24.8 867.8,25.3 865.8,24.9 864.9,24.4 864.3,23.6 863.7,22.2 864.1,16.9 863.1,16.5 859.3,17.6 856.5,17.8 850.0,17.2 843.9,17.9 840.9,17.9 837.7,16.7 830.9,11.3 820.9,0.0 766.1,0.0 753.6,10.7 745.3,21.2 754.6,24.3 757.9,26.8 759.5,30.5 759.0,33.9 755.3,35.7 751.6,36.5 747.2,38.4 743.9,41.1 742.9,44.5 743.0,48.4 742.1,51.9 738.7,58.7 737.7,62.2 738.4,64.9 739.6,67.8 740.6,71.6 740.6,75.3 739.8,78.6 737.2,85.1 736.1,89.4 736.8,92.3 740.2,98.9 742.2,105.2 744.1,106.7 750.1,108.4 751.8,109.7 752.9,111.6 753.1,113.8 752.4,115.6 748.2,118.2 745.9,121.8 746.2,124.1 747.7,126.7 748.7,130.9 747.8,134.1 745.0,134.7 738.4,132.6 734.3,131.9 732.2,132.8 731.4,135.1 731.2,138.7 730.5,141.9 726.3,153.1 724.3,156.0 720.8,158.6 713.6,162.9 711.2,163.7 704.9,164.9 703.1,165.7 702.5,167.9 703.1,173.3 701.7,176.0 697.5,178.9 691.8,181.4 684.0,184.1 683.8,183.7 683.8,177.5 682.7,175.7 684.9,170.2 683.8,167.0 675.9,158.0 674.1,154.1 673.5,150.9 673.6,143.4 675.5,136.1 675.5,133.0 672.5,132.3 673.6,131.0 671.7,129.2 670.0,126.6 669.6,124.1 671.4,122.9 670.4,121.2 665.8,117.1 662.7,112.8 658.9,108.5 652.6,104.8 650.9,104.6 649.1,105.5 643.6,97.7 645.8,90.2 644.7,87.5 644.7,79.1 644.0,76.2 640.8,74.4 640.1,72.1 638.8,70.6 630.2,70.3 628.2,68.5 626.5,65.8 624.5,61.0 623.8,58.5 622.9,52.7 622.2,50.3 620.7,49.0 613.3,45.8 613.8,48.7 614.9,51.4 617.8,56.3 614.5,58.4 616.1,69.5 614.4,72.7 613.4,69.1 613.3,57.4 612.7,53.9 610.5,47.3 607.6,24.1 605.8,16.9 606.8,8.4 606.6,4.8 605.4,1.0 604.7,0.0ZM585.5,127.2 585.1,132.6 583.9,136.3 584.3,139.2 585.8,144.2 584.3,148.0 580.5,147.7 576.0,142.2 572.3,140.8 568.8,140.6 567.0,139.0 571.7,137.1 574.3,134.9 573.2,131.4 569.1,129.2 560.1,130.2 556.8,131.1 551.1,134.3 547.8,133.2 541.5,127.2 537.8,126.3 529.5,120.1 527.6,116.6 526.5,111.3 523.7,109.4 520.8,109.3 518.9,108.9 519.3,107.8 519.1,104.1 516.7,101.0 515.2,97.7 515.4,94.6 517.9,95.3 518.7,96.6 520.7,98.2 527.0,101.0 532.3,107.4 532.9,111.6 532.8,113.6 535.7,116.9 539.6,120.0 545.5,119.4 547.5,122.5 550.8,122.7 554.1,121.6 556.9,121.4 558.9,123.4 558.8,125.4 560.8,125.4 565.6,123.3 561.1,122.3 558.7,118.6 560.6,115.5 561.9,110.7 562.9,109.0 565.3,108.6 567.6,109.6 572.1,112.4 572.3,115.2 574.4,118.7 574.1,120.6 578.1,121.2 579.2,124.5 585.5,127.2ZM541.9,112.6 539.5,110.6 532.9,102.2 528.2,95.4 530.0,93.8 533.9,93.5 536.8,92.7 538.9,90.9 540.6,87.8 542.5,88.0 543.4,84.6 542.2,80.5 537.8,78.5 530.0,77.4 529.6,76.6 530.8,75.2 532.4,74.6 532.8,76.1 538.1,76.6 542.2,78.3 545.0,81.5 546.1,86.8 546.2,90.0 545.3,93.7 545.9,96.8 551.2,98.2 552.7,101.9 546.0,102.0 544.0,104.5 545.0,107.4 549.0,108.8 554.4,111.6 555.4,115.7 555.4,117.7 550.6,114.8 544.7,113.0 541.9,112.6Z", "Yemen": "M1600.0,582.5 1589.9,582.5 1591.1,584.8 1584.4,584.9 1565.5,590.5 1566.3,586.4 1563.7,583.7 1560.0,581.9 1557.6,580.1 1556.5,581.4 1552.0,579.2 1537.4,575.6 1535.0,577.0 1526.3,579.6 1523.5,580.1 1521.2,581.7 1512.9,591.7 1505.5,595.6 1480.4,604.2 1476.8,606.6 1463.5,620.7 1442.6,639.4 1436.4,643.3 1398.7,654.9 1357.0,663.7 1342.7,673.3 1322.6,681.0 1319.8,681.5 1316.6,681.0 1310.7,679.2 1306.9,679.2 1303.4,680.2 1296.4,683.3 1293.1,683.9 1259.3,683.8 1252.2,682.7 1248.6,680.7 1246.5,680.0 1244.8,681.3 1240.4,682.7 1226.3,685.0 1198.5,686.2 1195.6,686.9 1190.3,689.1 1187.9,689.5 1181.0,689.2 1178.0,689.5 1176.1,690.8 1153.6,695.8 1148.1,698.7 1132.4,714.8 1127.9,718.2 1125.6,720.5 1123.5,726.8 1115.8,736.7 1110.7,741.4 1104.5,744.2 1076.5,751.1 1070.1,754.5 1064.2,759.6 1062.0,762.4 1060.2,765.5 1059.0,768.7 1058.6,771.7 1054.5,782.1 1054.1,783.8 1055.0,790.6 1054.5,793.0 1051.3,794.0 1047.8,793.4 1044.0,791.8 1041.5,789.6 1041.8,787.1 1044.5,786.1 1047.8,786.4 1050.6,786.1 1051.8,783.2 1051.2,783.1 1048.7,779.8 1048.2,778.5 1048.4,777.1 1047.4,776.8 1046.4,777.2 1046.3,779.1 1045.1,781.1 1044.6,781.4 1041.2,780.3 1037.6,780.5 1035.9,781.0 1034.0,784.6 1031.3,786.8 1028.3,787.3 1026.1,784.8 1023.9,786.1 1023.3,787.5 1024.0,791.7 1025.2,790.6 1026.2,790.4 1031.2,790.9 1032.0,791.5 1031.7,793.5 1030.7,795.3 1028.3,797.3 1025.5,798.4 1023.4,798.0 1018.7,796.1 1017.3,795.2 1016.3,793.9 1016.3,793.1 1015.9,792.5 1013.8,791.7 1009.8,791.3 1006.5,792.4 1000.5,796.4 999.3,794.0 1000.1,792.3 999.1,790.0 997.0,787.7 994.9,786.1 988.1,783.7 981.3,783.4 975.1,784.7 970.3,787.1 961.6,794.5 952.3,804.5 950.8,807.4 949.5,808.4 948.9,806.1 948.1,805.9 944.2,807.4 939.5,808.5 928.9,813.6 925.3,814.0 922.0,813.6 918.9,813.7 912.8,816.9 909.2,817.1 906.0,816.0 904.2,813.6 912.6,814.8 914.0,813.6 914.0,811.4 912.8,810.0 911.0,811.3 906.7,810.8 901.4,812.9 891.8,818.2 887.1,819.4 884.4,819.5 880.3,818.1 875.3,820.2 872.9,820.5 869.7,818.4 866.8,812.6 864.5,811.3 861.1,810.9 858.4,809.7 853.8,806.7 851.2,805.4 848.1,804.3 844.7,803.5 841.1,803.2 838.8,802.4 832.6,798.8 829.3,797.5 823.5,797.6 822.0,796.9 819.5,795.1 816.4,794.0 814.3,794.8 804.2,805.0 801.9,806.2 798.5,806.7 794.8,806.1 793.8,804.5 796.9,791.1 797.1,784.7 795.6,778.9 792.3,773.5 787.4,768.9 786.2,765.1 783.9,762.7 783.4,761.4 783.2,758.1 782.5,754.9 781.5,752.0 779.9,749.3 774.2,742.7 773.3,740.7 773.0,739.4 771.0,735.4 768.8,729.8 759.0,717.5 755.3,705.6 757.5,700.3 758.9,694.7 759.9,664.9 763.2,659.6 764.1,656.9 764.8,655.8 766.6,654.9 764.4,649.6 765.0,638.0 764.2,632.0 758.1,619.9 756.4,606.1 755.5,604.5 744.8,593.0 737.6,576.4 734.0,571.1 732.1,558.5 730.7,552.5 726.1,538.9 721.5,523.2 720.2,519.9 719.4,514.6 717.3,509.8 716.7,504.4 716.3,502.9 712.4,499.7 711.7,498.8 712.0,496.8 712.8,495.9 714.0,496.2 715.7,497.6 717.4,501.0 719.4,508.7 721.9,510.8 722.0,505.9 721.6,503.6 720.7,501.6 723.0,494.6 721.2,489.0 718.1,483.9 716.3,478.5 716.7,477.2 718.2,475.5 718.5,474.5 718.3,473.5 717.5,472.7 716.8,470.7 714.6,469.3 712.1,465.9 710.7,458.2 708.9,452.3 701.1,442.4 699.4,436.3 699.0,432.7 699.3,430.9 700.6,431.2 701.3,432.5 700.6,435.0 700.6,436.9 701.8,440.0 703.7,443.4 706.4,446.5 709.5,448.5 710.7,440.4 710.6,437.0 708.8,430.9 708.1,425.3 707.3,423.2 705.9,421.5 701.7,417.4 700.0,415.2 698.8,412.4 698.4,408.4 699.2,399.3 698.4,396.4 696.2,393.6 690.4,391.0 685.2,386.4 681.9,384.3 678.3,382.5 674.8,381.2 671.2,380.4 668.0,380.4 665.6,381.8 664.7,385.3 662.9,385.8 659.2,384.4 656.0,381.5 655.8,377.8 654.7,375.4 656.5,375.2 662.0,376.5 664.8,376.1 666.6,374.9 667.5,373.2 668.1,370.8 667.9,369.1 666.2,366.6 665.8,364.5 670.1,356.5 671.4,354.7 672.3,356.8 671.9,359.6 670.7,362.2 669.3,363.9 672.4,365.4 674.9,366.9 681.5,372.6 682.3,373.8 682.7,376.0 682.2,379.1 682.8,380.3 684.9,381.2 684.8,379.0 683.8,377.8 686.2,375.2 687.2,371.3 686.8,358.4 685.3,352.4 682.7,347.6 682.0,345.2 682.7,339.5 682.2,335.6 681.5,333.5 679.2,329.3 672.5,320.2 672.9,318.8 674.8,316.4 671.8,312.7 670.7,310.4 670.3,307.6 672.0,301.5 671.6,299.0 668.1,297.8 669.3,295.2 674.8,290.8 676.2,289.1 676.9,287.6 677.1,283.1 678.0,278.4 680.1,275.1 689.0,268.4 690.7,265.4 691.4,261.6 692.8,238.3 692.3,230.6 687.8,206.7 687.2,194.1 686.0,189.4 686.2,188.2 685.5,186.3 684.0,184.1 691.8,181.4 697.5,178.9 701.7,176.0 703.1,173.3 702.5,167.9 703.1,165.7 704.9,164.9 711.2,163.7 713.6,162.9 720.8,158.6 724.3,156.0 726.3,153.1 730.5,141.9 731.2,138.7 731.4,135.1 732.2,132.8 734.3,131.9 738.4,132.6 745.0,134.7 747.8,134.1 748.7,130.9 747.7,126.7 746.2,124.1 745.9,121.8 748.2,118.2 752.4,115.6 753.1,113.8 752.9,111.6 751.8,109.7 750.1,108.4 744.1,106.7 742.2,105.2 740.2,98.9 736.8,92.3 736.1,89.4 737.2,85.1 739.8,78.6 740.6,75.3 740.6,71.6 739.6,67.8 738.4,64.9 737.7,62.2 738.7,58.7 742.1,51.9 743.0,48.4 742.9,44.5 743.9,41.1 747.2,38.4 751.6,36.5 755.3,35.7 759.0,33.9 759.5,30.5 757.9,26.8 754.6,24.3 745.3,21.2 753.6,10.7 766.1,0.0 820.9,0.0 830.9,11.3 837.7,16.7 840.9,17.9 843.9,17.9 850.0,17.2 856.5,17.8 859.3,17.6 863.1,16.5 864.1,16.9 863.7,22.2 864.3,23.6 864.9,24.4 865.8,24.9 867.8,25.3 871.6,24.8 874.2,22.2 876.3,18.9 878.7,15.9 882.3,14.1 885.1,14.4 891.3,17.6 895.6,18.2 898.7,16.8 901.2,13.7 903.6,9.5 906.0,7.7 909.3,8.2 916.2,10.2 919.3,9.9 931.8,7.0 947.6,5.4 957.6,5.7 968.8,8.1 973.4,7.8 983.6,3.9 987.2,3.1 1071.9,3.7 1081.2,5.6 1107.7,21.1 1115.2,23.6 1260.8,38.6 1324.1,29.9 1330.2,33.4 1366.6,84.3 1368.7,85.6 1392.5,86.6 1397.8,85.9 1402.6,83.9 1441.2,61.2 1446.2,54.6 1464.8,3.0 1466.4,0.0 1600.0,0.0ZM788.4,807.8 790.6,808.9 791.7,811.3 791.4,813.7 789.5,814.8 788.4,814.3 785.5,811.3 783.6,811.8 782.5,811.3 782.1,809.0 783.3,808.3 784.7,807.9 788.4,807.8ZM672.5,628.6 679.5,623.6 682.9,622.3 684.9,624.0 684.4,627.2 679.4,632.5 678.2,636.1 676.6,637.7 667.5,641.8 667.1,639.3 668.3,635.8 672.5,628.6ZM679.2,574.4 680.4,573.2 685.0,579.0 686.0,581.4 686.0,583.2 683.8,589.4 683.5,594.7 683.9,597.6 682.7,598.7 678.2,598.6 680.4,593.9 677.0,592.6 672.9,590.4 669.5,587.3 668.1,583.1 669.5,580.5 672.8,577.5 676.6,575.2 679.2,574.4ZM658.9,341.2 654.8,344.0 654.2,345.1 654.9,345.3 655.0,346.1 654.4,347.2 650.6,349.5 650.0,350.4 651.8,350.7 654.0,350.1 656.1,348.9 657.7,349.2 657.6,351.2 655.7,357.7 655.3,360.0 655.6,361.4 655.2,362.7 654.4,363.5 654.6,363.8 655.6,363.5 655.4,364.5 652.1,369.5 650.2,371.3 647.9,371.2 646.1,369.7 644.2,366.8 644.2,363.0 645.9,358.9 646.4,350.1 648.3,347.2 652.0,343.8 653.4,341.1 657.0,339.2 658.1,339.8 658.9,341.2Z", "_islands": "M792.3,1009.7 793.5,1008.7 795.6,1010.9 794.8,1012.5 793.1,1013.9 791.3,1011.0 792.3,1009.7ZM778.6,998.3 778.9,999.2 778.4,1000.9 778.7,1002.2 777.5,1008.0 773.0,1010.1 772.9,1009.3 775.4,1007.7 776.4,1006.4 776.7,1005.2 777.3,1004.5 777.9,999.1 778.6,998.3ZM748.4,965.5 751.0,966.6 750.4,968.4 748.8,967.0 747.5,966.3 748.4,965.5ZM285.0,414.3 284.1,415.5 282.2,416.4 279.2,419.3 277.4,420.4 276.3,420.2 272.7,420.6 272.0,419.7 271.9,418.3 275.7,411.5 276.3,408.3 277.0,407.2 279.0,407.1 282.4,407.9 283.2,408.7 284.3,410.5 285.0,414.3ZM585.9,404.2 585.9,406.4 586.5,409.0 585.3,409.7 584.3,410.9 581.4,407.1 581.0,405.6 582.2,404.4 584.3,402.7 585.9,404.2ZM274.3,396.6 270.9,398.2 269.5,398.1 268.7,397.2 266.6,396.6 266.3,396.0 265.7,393.2 265.8,391.7 266.5,390.3 266.4,388.6 266.8,387.7 267.4,387.1 274.4,383.2 276.4,382.9 277.1,383.1 277.2,384.0 276.6,385.0 275.1,386.5 274.2,388.6 273.5,389.4 272.1,389.4 271.6,390.1 273.5,392.3 274.5,394.7 274.3,396.6ZM630.3,294.9 632.2,295.0 633.5,295.3 633.4,296.7 632.1,297.8 621.7,296.5 618.3,297.1 617.1,296.4 617.4,293.6 616.7,290.9 617.5,290.0 618.5,289.9 625.5,293.5 625.8,294.0 630.3,294.9ZM506.9,84.6 509.3,87.3 509.3,88.1 510.0,90.4 508.6,92.1 506.2,93.4 501.8,94.1 500.7,93.3 499.3,91.3 498.0,90.0 499.2,87.9 503.0,82.8 505.3,83.2 506.9,84.6ZM788.2,840.9 789.0,841.2 789.4,842.2 788.5,841.9 788.2,840.9ZM707.4,778.6 708.4,779.3 710.2,781.5 710.5,782.9 708.8,782.3 707.6,781.2 707.1,779.0 707.4,778.6ZM710.0,770.2 710.3,772.3 711.9,774.7 711.2,774.7 709.0,772.9 707.9,771.4 707.7,769.5 709.3,769.0 710.0,770.2ZM707.7,766.6 707.5,765.8 705.4,765.6 704.4,765.9 703.9,766.2 703.7,766.7 703.1,766.9 702.4,766.2 701.1,763.4 700.7,760.8 701.7,759.9 702.8,760.4 703.9,761.3 704.5,760.8 704.0,759.2 711.2,762.6 712.1,763.6 712.3,764.8 710.9,765.2 710.6,767.8 709.4,768.5 708.1,767.8 707.7,766.6ZM696.7,749.9 697.4,750.9 698.5,751.3 697.9,752.3 693.2,750.8 692.7,750.1 691.9,749.6 692.3,747.5 694.5,745.9 697.7,746.0 698.3,746.9 696.8,746.4 696.4,746.8 695.1,746.2 694.1,746.7 694.3,747.6 695.1,747.9 695.9,749.1 696.7,749.9Z"}};
+const M = GEO.meta;
+const merc = lat => { lat = Math.max(Math.min(lat,85),-85);
+  return (Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360))*180/Math.PI); };
+const X = lon => (lon - M.lon0) * M.scale;
+const Y = lat => (M.my1 - merc(lat)) * M.scale;
+const P = (lon,lat) => X(lon)+','+Y(lat);
+
+/* =========================================================================
+   2. DONNÉES — peuples, communautés, repères
+   ========================================================================= */
+const SOURCES = {
+  ne:      ["Natural Earth","Fond de carte vectoriel 1:10 m, domaine public","https://www.naturalearthdata.com"],
+  brit:    ["Britannica","« Bab el-Mandeb Strait » — géographie et dimensions du détroit","https://www.britannica.com/place/Bab-El-Mandeb-Strait"],
+  wafar:   ["Wikipedia","« Afar people » — effectifs et répartition","https://en.wikipedia.org/wiki/Afar_people"],
+  wafreg:  ["Wikipedia","« Afar Region » — projection CSA 2024 de l'État régional Afar","https://en.wikipedia.org/wiki/Afar_Region"],
+  wdji:    ["Wikipedia","« Demographics of Djibouti » — composition ethnique","https://en.wikipedia.org/wiki/Demographics_of_Djibouti"],
+  cia:     ["CIA World Factbook 2024","Djibouti — People and Society","https://theodora.com/world_fact_book_2024/djibouti/djibouti_people.html"],
+  wsrs:    ["Wikipedia","« Southern Red Sea region » — population de la région d'Assab","https://en.wikipedia.org/wiki/Southern_Red_Sea_region"],
+  weri:    ["Wikipedia","« Demographics of Eritrea » — les neuf groupes reconnus","https://en.wikipedia.org/wiki/Demographics_of_Eritrea"],
+  watlas:  ["WorldAtlas","« Major Ethnic Groups of Eritrea »","https://www.worldatlas.com/articles/major-ethnic-groups-of-eritrea.html"],
+  iwgia:   ["IWGIA","« The Indigenous World : Eritrea » — peuples autochtones et déplacements afars","https://iwgia.org/en/eritrea/3482-iw2019-eritrea.html"],
+  mrg:     ["Minority Rights Group","« Muhamasheen in Yemen »","https://minorityrights.org/communities/muhamasheen/"],
+  sanaa:   ["Sana'a Center for Strategic Studies","« The Historic and Systematic Marginalization of Yemen's Muhamasheen »","https://sanaacenter.org/publications/analysis/7490"],
+  sanaadj: ["Sana'a Center for Strategic Studies","« The Evolution of Yemeni Migration to Djibouti » (2022)","https://sanaacenter.org/publications/main-publications/17445"],
+  wi:      ["The Washington Institute","« Yemen's Tihama People: A Forgotten Story Under Houthi Rule »","https://www.washingtoninstitute.org/policy-analysis/yemens-tihama-people-forgotten-story-under-houthi-rule"],
+  wtih:    ["Wikipedia","« Tihamah » — géographie et peuplement de la plaine côtière","https://en.wikipedia.org/wiki/Tihamah"],
+  wsom:    ["Wikipedia","« Somalis in Yemen » — effectifs et implantation","https://en.wikipedia.org/wiki/Somalis_in_Yemen"],
+  unhcrdj: ["UNHCR","Opération Djibouti — statistiques réfugiés, avril 2025","https://www.unhcr.org/where-we-work/countries/djibouti"],
+  unhcrye: ["UNHCR Yemen","Enregistrement des réfugiés — Bassateen, Kharaz, Mukalla","https://help.unhcr.org/yemen/registration-of-refugees-and-asylum-seekers/"],
+  iom:     ["OIM — DTM","« Migration Along the Eastern Route », rapports 2024-2025","https://dtm.iom.int/reports/migration-along-eastern-route-report-58-january-december-2024"],
+  irf:     ["Département d'État américain","Rapport 2023 sur la liberté religieuse — Yémen","https://www.state.gov/wp-content/uploads/2024/04/547499-YEMEN-2023-INTERNATIONAL-RELIGIOUS-FREEDOM-REPORT.pdf"],
+  pca:     ["Cour permanente d'arbitrage","Arbitrage Érythrée / Yémen, sentence du 9 octobre 1998","https://pca-cpa.org/en/cases/81/"],
+  wissa:   ["Wikipedia","« Issa (clan) » — implantation et organisation","https://en.wikipedia.org/wiki/Issa_(clan)"],
+  wgad:    ["Wikipedia","« Gadabuursi / Samaroon »","https://en.wikipedia.org/wiki/Samaroon"],
+  wisaaq:  ["Wikipedia","« Isaaq » et démographie du Somaliland","https://en.wikipedia.org/wiki/Isaaq"],
+  waussa:  ["Wikipedia","« Sultanate of Aussa », « Mudaito dynasty » — sultanats afars","https://en.wikipedia.org/wiki/Sultanate_of_Aussa"],
+  wakh:    ["Wikipedia","« Akhdam » — origines et statut social","https://en.wikipedia.org/wiki/Akhdam"],
+  wlahj:   ["Wikipedia / Britannica","Sultanat de Lahej, tribus ʿAbdali et Subayhi","https://www.britannica.com/topic/Abdali"],
+  eia:     ["U.S. Energy Information Administration","World Oil Transit Chokepoints — Bab el-Mandeb","https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints"],
+  jp:      ["Joshua Project","Fiches de groupes de population (Afar, Issa, Arabes tihami, Arabes yéménites de Djibouti)","https://joshuaproject.net"]
+};
+
+/* Aires de peuplement : polygones en degrés [lon,lat] */
+const GROUPS = [
+/* ---------------------------- RIVE AFRICAINE ---------------------------- */
+{
+  id:"afar", name:"Afar", endo:"Qafar · ʿAfar", shore:"Afrique", color:"#F2A03C",
+  fam:"Couchitique oriental (afro-asiatique)", rel:"Islam sunnite",
+  low:2800000, high:3500000, pop:"2,8 – 3,5 millions",
+  popnote:"Certaines sources avancent 3 à 5 M ; aucun recensement dédié.",
+  conf:"moyenne",
+  where:"Triangle Afar : Denkalia érythréenne, régions d'Obock et Tadjourah, État régional Afar (Éthiopie)",
+  desc:"Seul peuple présent sur les deux tiers de la rive africaine du détroit, de Massaoua au golfe de Tadjoura. Éleveurs, caravaniers du sel du lac Assale, pêcheurs de la côte Danakil.",
+  brk:[["Éthiopie — État régional Afar","≈ 2 120 000","projection CSA 2024"],
+       ["Djibouti","≈ 350 000 – 430 000","35–40 % de 1,07 M hab."],
+       ["Érythrée","≈ 300 000","4–12 % de la population ; région Mer Rouge méridionale : 398 073 hab."]],
+  hist:"Sultanats d'Aussa, Tadjourah, Rahayta, Gobaad et Biru ; dynastie Mudaito depuis 1734. Le traité franco-afar de 1862 sur Obock ouvre la colonisation du littoral.",
+  src:["wafar","wafreg","wdji","wsrs","iwgia","waussa"],
+  zone:[[39.55,15.55],[40.15,15.25],[40.55,14.60],[41.10,14.20],[41.75,13.60],[42.35,13.20],[42.85,12.95],
+        [43.10,12.70],[43.30,11.95],[43.05,11.70],[42.60,11.62],[42.05,11.35],[41.45,11.10],[40.90,11.05],
+        [40.30,11.35],[39.95,11.85],[39.70,12.60],[39.45,13.40],[39.50,14.40],[39.40,15.20]],
+  lab:[40.80,13.05], labsize:22
+},
+{
+  id:"issa", name:"Issa", endo:"Ciise (Dir · Somali)", shore:"Afrique", color:"#3FC5D8",
+  fam:"Somali (couchitique oriental)", rel:"Islam sunnite chaféite",
+  low:1000000, high:1500000, pop:"1,0 – 1,5 million",
+  popnote:"Réparti sur trois États ; aucun dénombrement commun.",
+  conf:"faible",
+  where:"Sud de Djibouti, zone Sitti (Éthiopie), district de Zeila (Somaliland)",
+  desc:"Clan somali dominant l'appareil d'État djiboutien depuis 1977. Son droit coutumier, le xeer Issa, régit encore les pâturages et les compensations de sang de part et d'autre de trois frontières.",
+  brk:[["Djibouti","≈ 33 % de la population","soit ≈ 350 000 hab."],
+       ["Éthiopie — zone Sitti","population zonale : 3,5 M (Issa et autres)","estimations 2014-2017"],
+       ["Somaliland — Zeila","présence historique côtière","déplacements après 1991"]],
+  hist:"Autorité de l'ugaas, chef héréditaire installé à Dire Dawa. Le port de Zeila fut leur débouché avant la création de Djibouti-ville en 1888.",
+  src:["wissa","wdji","cia"],
+  zone:[[43.42,11.60],[43.62,11.38],[43.90,11.05],[43.70,10.45],[43.05,9.95],[42.25,9.45],[41.45,9.35],
+        [40.95,9.90],[41.35,10.55],[41.95,11.15],[42.60,11.48]],
+  lab:[42.20,10.45], labsize:20
+},
+{
+  id:"gadabuursi", name:"Gadabuursi", endo:"Samaroon (Dir · Somali)", shore:"Afrique", color:"#54D096",
+  fam:"Somali (couchitique oriental)", rel:"Islam sunnite chaféite",
+  low:500000, high:1000000, pop:"0,5 – 1 million",
+  popnote:"Ordre de grandeur ; aucune source de recensement fiable.",
+  conf:"faible",
+  where:"Région d'Awdal (Borama, Baki, Lughaya), sud-ouest de Djibouti, région Somali d'Éthiopie",
+  desc:"Second clan Dir du couloir, charnière entre les Issa à l'ouest et les Isaaq à l'est. Cité-État d'Amoud et sultanat de Zeila dans leur mémoire territoriale.",
+  brk:[["Djibouti","15 – 20 % de la population",""],
+       ["Somaliland — Awdal","clan majoritaire","Borama, Baki, Zeila, Lughaya"]],
+  hist:"Le Gadabuursi Ughaz fut un des interlocuteurs des traités britanniques de 1884-1886 sur la côte somalie.",
+  src:["wgad","wdji"],
+  zone:[[43.35,10.95],[44.05,10.75],[44.35,10.25],[43.95,9.70],[43.20,9.45],[42.60,9.65],[42.55,10.25],[42.95,10.70]],
+  lab:[43.42,10.18], labsize:17
+},
+{
+  id:"isaaq", name:"Isaaq", endo:"Isaaq", shore:"Afrique", color:"#4A8DF0",
+  fam:"Somali (couchitique oriental)", rel:"Islam sunnite chaféite",
+  low:2500000, high:4000000, pop:"2,5 – 4 millions",
+  popnote:"Dépend de l'estimation, très discutée, de la population du Somaliland (3,5 à 5,7 M).",
+  conf:"faible",
+  where:"Somaliland central et occidental : Hargeisa, Berbera, Burao, Gabiley ; communauté à Djibouti",
+  desc:"Clan majoritaire du Somaliland, dont il porte le projet étatique depuis 1991. Berbera, son débouché maritime sur le golfe d'Aden, est le second port de la façade après Djibouti.",
+  brk:[["Somaliland","≈ 80 % de la population",""],
+       ["Djibouti","13 – 20 % de la population",""]],
+  hist:"Sultanat isaaq de Berbera-Burao ; le Mouvement national somali (SNM) prend Hargeisa en 1991 et proclame la sécession.",
+  src:["wisaaq","wdji"],
+  zone:[[43.95,9.40],[44.70,9.70],[45.30,10.45],[46.10,10.90],[47.10,10.85],[48.20,10.40],[48.30,9.30],
+        [46.50,9.25],[45.00,9.20],[44.20,9.20]],
+  lab:[46.05,10.40], labsize:20
+},
+{
+  id:"tigrinya", name:"Tigrinya", endo:"ትግርኛ · Tigrinya", shore:"Afrique", color:"#A87CF0",
+  fam:"Sémitique éthiopien", rel:"Christianisme orthodoxe téwahédo · minorité musulmane (Jeberti)",
+  low:1700000, high:2500000, pop:"1,7 – 2,5 millions (Érythrée)",
+  popnote:"≈ 50 % de la population érythréenne, elle-même estimée entre 3,5 et 6 M.",
+  conf:"moyenne",
+  where:"Hauts plateaux érythréens : Asmara, Mendefera, Dekemhare ; continuité avec le Tigré éthiopien",
+  desc:"Peuple des hautes terres, majoritaire en Érythrée et à la tête de son appareil d'État. Sa présence à Assab et sur la côte afar résulte largement des politiques de peuplement post-1991.",
+  brk:[["Érythrée","≈ 50 % de la population",""],
+       ["Éthiopie (Tigréens, même langue)","≈ 7 millions","hors emprise de la carte"]],
+  hist:"Royaume d'Aksoum, puis Mereb Melash sous la couronne éthiopienne ; colonie italienne d'Érythrée à partir de 1890.",
+  src:["weri","watlas"],
+  zone:[[38.62,15.85],[39.35,15.55],[39.75,14.95],[39.55,14.25],[39.15,13.75],[38.62,13.60]],
+  lab:[39.05,14.75], labsize:17
+},
+{
+  id:"tigre", name:"Tigré", endo:"ትግረ · Tigrayit", shore:"Afrique", color:"#D46FB8",
+  fam:"Sémitique éthiopien", rel:"Islam sunnite majoritaire",
+  low:1000000, high:1300000, pop:"1,0 – 1,3 million",
+  popnote:"30–31 % de la population érythréenne.",
+  conf:"moyenne",
+  where:"Basses terres du nord et de l'ouest érythréens, littoral au nord de Massaoua",
+  desc:"Éleveurs et caravaniers des basses terres, longtemps organisés autour des confédérations Beni-Amer et Habab. Deuxième langue d'Érythrée.",
+  brk:[["Érythrée","30 – 31 % de la population",""]],
+  hist:"Diwan des Nayb de Massaoua sous suzeraineté ottomane puis égyptienne, jusqu'à l'occupation italienne de 1885.",
+  src:["weri","watlas"],
+  zone:[[38.62,17.00],[39.25,16.40],[39.55,15.90],[39.00,15.62],[38.62,15.82]],
+  lab:[38.95,16.30], labsize:16
+},
+{
+  id:"saho", name:"Saho", endo:"Saho", shore:"Afrique", color:"#8FD046",
+  fam:"Couchitique oriental (proche de l'afar)", rel:"Islam sunnite · minorité chrétienne (Irob)",
+  low:140000, high:250000, pop:"140 000 – 250 000",
+  popnote:"4–5 % de la population érythréenne.",
+  conf:"moyenne",
+  where:"Escarpement entre les hauts plateaux et la côte, au sud de Massaoua (Akkele Guzay, Irafayle)",
+  desc:"Charnière humaine entre les hautes terres tigrinya et la côte afar ; transhumance verticale entre plateau frais et littoral chaud.",
+  brk:[["Érythrée","4 – 5 % de la population",""]],
+  hist:"Confédérations Assaorta et Minifere, intermédiaires du commerce entre Massaoua et le plateau.",
+  src:["weri","iwgia"],
+  zone:[[39.20,15.30],[39.90,15.15],[40.15,14.75],[39.75,14.35],[39.25,14.55],[39.05,14.95]],
+  lab:[39.62,14.80], labsize:15
+},
+{
+  id:"rashaida", name:"Rashaida", endo:"الرشايدة · Banu Rashid", shore:"Afrique", color:"#E3CB4A",
+  fam:"Arabe (bédouin du Hedjaz)", rel:"Islam sunnite",
+  low:20000, high:70000, pop:"20 000 – 70 000",
+  popnote:"0,5 % de la population érythréenne ; groupe transfrontalier avec le Soudan.",
+  conf:"faible",
+  where:"Littoral nord de la mer Rouge, d'Amasa à la frontière soudanaise",
+  desc:"Dernier peuple arrivé sur la rive africaine : des bédouins du Hedjaz passés en Érythrée vers 1846, restés arabophones, chameliers et gens de mer.",
+  brk:[["Érythrée","0,5 % de la population",""],
+       ["Soudan (côte)","communauté liée","hors emprise de la carte"]],
+  hist:"Traversée depuis l'Arabie vers 1846 ; longtemps intermédiaires du commerce côtier entre les deux rives.",
+  src:["weri","watlas"],
+  zone:[[38.90,17.40],[39.75,16.85],[39.45,16.40],[38.85,16.85]],
+  lab:[39.20,16.95], labsize:14
+},
+/* ---------------------------- RIVE ARABIQUE ---------------------------- */
+{
+  id:"tihami", name:"Tihami", endo:"تهامي — Arabes de la Tihama", shore:"Arabie", color:"#FF8A4C",
+  fam:"Arabe (dialectes tihami)", rel:"Islam sunnite chaféite · soufisme",
+  low:6000000, high:7000000, pop:"6 – 7 millions",
+  popnote:"Ensemble de la plaine côtière, du Sud saoudien à Bab el-Mandeb.",
+  conf:"moyenne",
+  where:"Plaine côtière de la mer Rouge : Hodeïda, Zabid, Bayt al-Faqih, Mokha, Al-Khokha",
+  desc:"Population de la plaine littorale, distincte des hautes terres par la langue, l'habitat en huttes de torchis, la musique et une empreinte africaine ancienne. Tribus Akk, Ash'ar, Hakam, Zaraniq.",
+  brk:[["Gouvernorat d'Al Hudaydah","≈ 3,9 millions","projections CSO/OCHA"],
+       ["Ville de Hodeïda","≈ 735 000","estimation 2023"],
+       ["Mokha","port historique du café","déclin après 1840"]],
+  hist:"Zabid, capitale des Ziyadides puis des Rasulides, foyer juridique chaféite ; Mokha, premier port mondial du café aux XVIIᵉ-XVIIIᵉ siècles.",
+  src:["wi","wtih"],
+  zone:[[42.75,17.35],[42.60,16.40],[42.90,15.60],[42.95,14.85],[43.10,14.25],[43.25,13.60],[43.32,13.10],
+        [43.62,13.30],[43.80,14.00],[43.72,14.70],[43.55,15.45],[43.45,16.25],[43.35,17.30]],
+  lab:[43.18,15.60], labsize:19
+},
+{
+  id:"hujariyya", name:"Hautes terres du Sud", endo:"Taʿizz · Ibb · al-Hujariyya", shore:"Arabie", color:"#F2545B",
+  fam:"Arabe", rel:"Islam sunnite chaféite",
+  low:4000000, high:5000000, pop:"4 – 5 millions",
+  popnote:"Gouvernorats de Taïz et Ibb réunis, projections à partir du recensement de 2004.",
+  conf:"moyenne",
+  where:"Massif de Taïz et d'Ibb, région d'al-Hujariyya jusqu'aux abords du détroit",
+  desc:"Le réservoir démographique du Yémen : hautes terres humides, densément peuplées, chaféites, dont la migration a peuplé les commerces de Djibouti, d'Aden, d'Éthiopie et de la Corne entière.",
+  brk:[["Gouvernorat de Taïz","≈ 3,3 millions","2,89 M en 2011"],
+       ["Ville de Taïz","≈ 940 600","estimation 2023"]],
+  hist:"Cœur de l'État rasulide (XIIIᵉ-XVᵉ s.) ; foyer du mouvement des « Hommes libres » yéménites au XXᵉ siècle.",
+  src:["wi","irf"],
+  zone:[[43.60,13.25],[44.10,13.20],[44.70,13.55],[44.95,14.10],[44.55,14.55],[43.95,14.45],[43.70,13.90]],
+  lab:[44.30,13.95], labsize:16
+},
+{
+  id:"lahj", name:"Tribus du détroit", endo:"Subayhi · ʿAbdali · ʿAqrabi", shore:"Arabie", color:"#FF5FA2",
+  fam:"Arabe", rel:"Islam sunnite chaféite",
+  low:1000000, high:1200000, pop:"≈ 1,1 million (gouvernorat de Lahj)",
+  popnote:"975 000 hab. en 2011 ; croissance annuelle ≈ 2,6 %.",
+  conf:"moyenne",
+  where:"Gouvernorat de Lahj, arrière-pays immédiat de Bab el-Mandeb, Aden et sa couronne",
+  desc:"Les tribus qui tiennent la rive arabique du détroit. Le pays subayhi — environ 775 km² de désert entre Lahj et Bab el-Mandeb — commande les accès terrestres au goulet.",
+  brk:[["Gouvernorat de Lahj","≈ 1,1 million","727 694 hab. au recensement de 2004"],
+       ["Gouvernorat d'Aden","≈ 1,1 million","ville : ≈ 1,08 M en 2023"],
+       ["Pays subayhi","≈ 775 km²","entre Lahj et le détroit"]],
+  hist:"Sultanat ʿabdali de Lahej (1728-1967), suzerain du port d'Aden jusqu'à sa prise par les Britanniques en 1839.",
+  src:["wlahj","unhcrye"],
+  zone:[[43.35,12.68],[43.75,12.72],[44.30,12.90],[44.60,13.30],[45.00,13.35],[45.20,12.95],[44.70,12.72],
+        [44.05,12.58],[43.50,12.55]],
+  lab:[44.15,13.05], labsize:15
+},
+{
+  id:"yafi", name:"Tribus d'Abyan", endo:"Yāfiʿ · Fadhli · ʿAwlaqi", shore:"Arabie", color:"#C46BE0",
+  fam:"Arabe", rel:"Islam sunnite chaféite",
+  low:800000, high:1000000, pop:"0,8 – 1 million",
+  popnote:"Gouvernorat d'Abyan et franges de Shabwa.",
+  conf:"faible",
+  where:"Est d'Aden : Zinjibar, Ja'ar, Ahwar, hauts plateaux de Yafi'",
+  desc:"Confédérations montagnardes de l'arrière-pays d'Aden, sultanats fadhli et yafi'i sous protectorat britannique, aujourd'hui pivots des recompositions armées du Sud.",
+  brk:[["Gouvernorat d'Abyan","≈ 0,6 million","projections"],
+       ["Yafi' (haut et bas)","confédération montagnarde",""]],
+  hist:"Sultanats fadhli, ʿawlaqi et yafi'i intégrés à la Fédération d'Arabie du Sud (1962-1967).",
+  src:["wlahj"],
+  zone:[[45.25,12.95],[45.90,13.20],[46.40,13.85],[47.20,14.10],[47.80,13.60],[47.60,12.95],[46.60,12.85],[45.60,12.83]],
+  lab:[46.55,13.35], labsize:15
+},
+{
+  id:"zaydi", name:"Hauts plateaux zaydites", endo:"Hāshid · Bakīl", shore:"Arabie", color:"#B8324F",
+  fam:"Arabe", rel:"Islam zaydite (chiisme)",
+  low:10000000, high:13000000, pop:"10 – 13 millions",
+  popnote:"35–45 % des musulmans yéménites selon les estimations retenues.",
+  conf:"faible",
+  where:"Hauts plateaux du Nord : Sanaa, Amran, Saada, Dhamar, Al-Jawf",
+  desc:"Confédérations tribales du Nord, socle de l'imamat zaydite (897-1962) puis du mouvement houthi. Leur avancée vers la Tihama et le détroit après 2014 a redéfini le contrôle de la rive arabique.",
+  brk:[["Part des musulmans yéménites","35 % (Dép. d'État) à 45 % (ACLED 2022)",""],
+       ["Confédérations","Hāshid, Bakīl","plus de 100 tribus"]],
+  hist:"Imamat zaydite fondé à Saada en 897 ; royaume mutawakkilite jusqu'en 1962 ; mouvement Ansar Allah (houthi) depuis 2004.",
+  src:["irf"],
+  zone:[[43.55,15.25],[44.30,14.85],[45.20,15.05],[46.20,15.40],[46.80,16.30],[45.90,17.35],[44.40,17.35],[43.55,16.60]],
+  lab:[45.25,16.10], labsize:18
+},
+/* ------------------- COMMUNAUTÉS SANS AIRE PROPRE ------------------- */
+{
+  id:"muhamasheen", name:"Muhamasheen", endo:"المهمشون — anciennement « Akhdam »", shore:"Arabie", color:"#7FA6B8",
+  fam:"Arabophones ; origine débattue (Tihama, Corne de l'Afrique)", rel:"Islam sunnite chaféite",
+  low:500000, high:3500000, pop:"500 000 – 3,5 millions",
+  popnote:"Le recensement de 2004 n'en dénombrait que 153 133 : l'écart mesure l'invisibilité statistique du groupe.",
+  conf:"faible",
+  where:"Quartiers périphériques de Hodeïda, Taïz, Aden, Sanaa, Hajja",
+  desc:"« Les marginalisés » — nom que la communauté s'est choisi pour échapper au terme akhdam, « serviteurs ». Groupe le plus discriminé du Yémen : accès entravé au logement, à l'emploi, à l'école, à l'état civil.",
+  brk:[["Estimation haute","≈ 10 % de la population yéménite",""],
+       ["Estimation basse (étude)","500 000 – 800 000","1,6–2,6 % de la population"],
+       ["Recensement officiel 2004","153 133",""]],
+  hist:"Récit d'origine attribuant le groupe aux troupes éthiopiennes du VIᵉ siècle ; les travaux récents y voient aussi des Tihami autochtones et des migrations plus tardives depuis la rive africaine.",
+  src:["mrg","sanaa","wakh"],
+  pts:[[42.95,14.80],[44.02,13.58],[45.03,12.79],[44.21,15.35]],
+  lab:null
+},
+{
+  id:"somyem", name:"Somaliens du Yémen", endo:"Soomaalida Yemen", shore:"Arabie", color:"#63D2B0",
+  fam:"Somali", rel:"Islam sunnite chaféite",
+  low:200000, high:710000, pop:"200 000 – 710 000",
+  popnote:"Les Somaliens forment ≈ 90 % des réfugiés enregistrés au Yémen (HCR).",
+  conf:"faible",
+  where:"Bassateen (Aden), camp de Kharaz (Lahj), Sanaa, Al-Mukalla",
+  desc:"Plus ancienne diaspora de la rive arabique : marins et dockers d'Aden depuis le XIXᵉ siècle, puis vagues de réfugiés à partir de 1988 et 1991. Bassateen, faubourg d'Aden, est surnommé « le Mogadiscio du Yémen ».",
+  brk:[["Estimation haute","≈ 710 000","toutes générations confondues"],
+       ["Réfugiés enregistrés","≈ 46 750",""],
+       ["Bassateen (Aden)","≈ 20 000 arrivés en 1992",""]],
+  hist:"Aden britannique employait dockers et chauffeurs somalis ; le statut de réfugié prima facie accordé par le Yémen aux Somaliens a fait du pays une terre d'asile jusqu'en 2015.",
+  src:["wsom","unhcrye"],
+  pts:[[45.00,12.83],[43.99,12.94]],
+  lab:null
+},
+{
+  id:"arabesdji", name:"Arabes yéménites de Djibouti", endo:"عرب جيبوتي", shore:"Afrique", color:"#E0A33E",
+  fam:"Arabe (origines de Taïz, Aden, Hadramaout)", rel:"Islam sunnite chaféite",
+  low:40000, high:70000, pop:"≈ 5 % de la population djiboutienne",
+  popnote:"Communauté commerçante ancienne, distincte des 40 000 réfugiés yéménites accueillis après 2015.",
+  conf:"faible",
+  where:"Djibouti-ville (quartier arabe), Obock, Tadjoura",
+  desc:"Chaînes migratoires anciennes reliant les villages de la région de Taïz aux commerces de Djibouti-ville : textiles, import-export, transit portuaire.",
+  brk:[["Part de la population","≈ 5 % avec les autres minorités","CIA World Factbook"],
+       ["Réfugiés yéménites (2017)","> 40 000","depuis la guerre de 2015"]],
+  hist:"Migration commerciale continue depuis la fin du XIXᵉ siècle, renforcée par l'ouverture du port de Djibouti (1888) puis par la guerre civile yéménite.",
+  src:["sanaadj","cia","jp"],
+  pts:[[43.15,11.59],[43.29,11.97]],
+  lab:null
+},
+{
+  id:"ismailis", name:"Ismaéliens du Yémen", endo:"إسماعيلية — Tayyibi · Sulaymani", shore:"Arabie", color:"#9BB7E0",
+  fam:"Arabe", rel:"Islam ismaélien (chiisme)",
+  low:70000, high:195000, pop:"70 000 – 195 000",
+  popnote:"Fourchette entre estimation officielle et estimation communautaire.",
+  conf:"moyenne",
+  where:"Massif de Haraz, Sanaa, Ibb, Aden",
+  desc:"Héritiers de l'État sulayhide (XIᵉ-XIIᵉ s.) qui gouverna le Yémen depuis Jibla ; communauté liée aux Bohras d'Inde par une continuité religieuse ininterrompue.",
+  brk:[["Estimation basse","70 000 – 100 000","Département d'État"],
+       ["Estimation communautaire","≈ 195 000",""]],
+  hist:"Dynastie sulayhide et reine Arwa (m. 1138) ; transfert du dai mutlaq tayyibi vers le Gujarat au XVIᵉ siècle.",
+  src:["irf"],
+  pts:[[43.90,15.05],[44.18,13.97]],
+  lab:null
+},
+{
+  id:"indiens", name:"Yéménites d'origine indienne", endo:"", shore:"Arabie", color:"#C9A227",
+  fam:"Gujarati, hindi, ourdou ; arabophones", rel:"Islam · minorités hindoue et chrétienne",
+  low:100000, high:120000, pop:"> 100 000",
+  popnote:"Concentrés dans les ports du Sud et de la Tihama.",
+  conf:"faible",
+  where:"Hodeïda, Mokha, Aden",
+  desc:"Héritage du commerce d'océan Indien et de l'administration britannique d'Aden, longtemps rattachée à la présidence de Bombay.",
+  brk:[["Effectif estimé","> 100 000","Hodeïda, Mokha, Aden"]],
+  hist:"Aden fut administrée depuis Bombay de 1839 à 1937 ; commerçants gujaratis et parsis y tenaient une part majeure du négoce.",
+  src:["wtih"],
+  pts:[[45.03,12.79],[42.95,14.80]],
+  lab:null
+},
+{
+  id:"juifs", name:"Juifs du Yémen", endo:"תימנים · يهود اليمن", shore:"Arabie", color:"#8E93A8",
+  fam:"Judéo-arabe yéménite", rel:"Judaïsme",
+  low:0, high:100, pop:"quelques individus",
+  popnote:"Communauté pratiquement éteinte sur place ; environ 50 000 personnes évacuées en 1949-1950.",
+  conf:"haute",
+  where:"Saada, Amran, Sanaa (résiduel)",
+  desc:"Présence continue de plus de deux millénaires, interrompue par l'opération « Tapis volant » puis par les départs des années 2010. Une mémoire matérielle — orfèvrerie, liturgie, poésie — survit à la population.",
+  brk:[["Départs 1949-1950","≈ 50 000","opération Tapis volant"],
+       ["Présence actuelle","quelques individus",""]],
+  hist:"Communautés attestées dès l'Antiquité ; royaume himyarite judaïsé au Vᵉ siècle.",
+  src:["irf"],
+  pts:[[43.76,16.94]],
+  lab:null
+},
+{
+  id:"migrants", name:"Migrants de la route orientale", endo:"Oromo · Amhara · Tigréens · Somaliens", shore:"Passage", color:"#F2E3A8",
+  fam:"Multiples", rel:"Multiples",
+  low:115000, high:506600, pop:"506 600 mouvements en 2025",
+  popnote:"Mouvements enregistrés, non individus : une même personne peut être comptée plusieurs fois.",
+  conf:"haute",
+  where:"Éthiopie → Djibouti (Obock) → côte yéménite (Ras al-Ara, Dhubab) → Golfe",
+  desc:"Première route migratoire mixte de la Corne. La traversée du détroit se fait de nuit, sur des embarcations surchargées, entre Obock et les plages du gouvernorat de Lahj.",
+  brk:[["Mouvements enregistrés 2025","506 600","+ 20 % vs 2024"],
+       ["Sorties d'Éthiopie 2025","115 000","108 100 en 2024"],
+       ["Départs d'Obock janv.–sept. 2025","94 000","76 600 sur toute l'année 2024"],
+       ["Retours spontanés 2025","12 000","7 400 en 2024 ; 82 % via la côte d'Obock"]],
+  hist:"Route ancienne des pèlerins et des travailleurs saisonniers vers l'Arabie, devenue depuis les années 2000 un corridor de migration économique de masse.",
+  src:["iom","unhcrdj"],
+  pts:[],
+  lab:null
+},
+{
+  id:"refugies", name:"Réfugiés de Djibouti", endo:"", shore:"Afrique", color:"#79C6E8",
+  fam:"Éthiopiens, Somaliens, Yéménites", rel:"Multiples",
+  low:33360, high:33360, pop:"33 360 personnes",
+  popnote:"Réfugiés et demandeurs d'asile, avril 2025 — plus de 3 % de la population djiboutienne.",
+  conf:"haute",
+  where:"Camps d'Ali Addeh, Holl-Holl et Markazi (Obock) ; Djibouti-ville",
+  desc:"Djibouti accueille à la fois les réfugiés des conflits de la Corne et, depuis 2015, ceux de la guerre du Yémen — le seul flux qui traverse le détroit dans le sens Arabie → Afrique.",
+  brk:[["Éthiopiens","42,4 %",""],["Somaliens","41,3 %",""],["Yéménites","11,2 %",""],
+       ["Répartition","Ali Addeh 56 % · Holl-Holl 23 % · Djibouti-ville 15 % · Markazi 5 %",""]],
+  hist:"Ali Addeh ouvre en 1991 pour les Somaliens ; Markazi en 2015 pour les Yéménites de Taïz et d'Aden.",
+  src:["unhcrdj"],
+  pts:[],
+  lab:null
+}
+];
+
+const CITIES = [
+  {n:"Sanaa",       lon:44.21, lat:15.35, r:2, dy:-12},
+  {n:"Aden",        lon:45.03, lat:12.79, r:2, dx:8,  dy:14},
+  {n:"Taïz",        lon:44.02, lat:13.58, r:2, dx:9},
+  {n:"Hodeïda",     lon:42.95, lat:14.80, r:2, dx:-9, anchor:"end"},
+  {n:"Mokha",       lon:43.25, lat:13.32, r:1, dx:-8, anchor:"end"},
+  {n:"Al-Khokha",   lon:43.25, lat:13.79, r:0, dx:-8, anchor:"end", z:2},
+  {n:"Dhubab",      lon:43.35, lat:12.98, r:0, dx:8,  z:2},
+  {n:"Périm (Mayyūn)", lon:43.41, lat:12.65, r:0, dx:-9, dy:-9, anchor:"end", z:1.6},
+  {n:"Lahj",        lon:44.88, lat:13.06, r:1, dx:8,  z:1.4},
+  {n:"Zinjibar",    lon:45.38, lat:13.13, r:0, dx:8,  z:1.6},
+  {n:"Djibouti",    lon:43.15, lat:11.59, r:2, dx:9,  dy:12},
+  {n:"Obock",       lon:43.29, lat:11.97, r:1, dx:8},
+  {n:"Tadjoura",    lon:42.88, lat:11.79, r:1, dx:-8, anchor:"end"},
+  {n:"Arta",        lon:42.85, lat:11.53, r:0, dx:-8, anchor:"end", z:2},
+  {n:"Ali Sabieh",  lon:42.71, lat:11.16, r:0, dx:-8, anchor:"end", z:1.6},
+  {n:"Dikhil",      lon:42.37, lat:11.10, r:0, dx:-8, anchor:"end", z:2},
+  {n:"Assab",       lon:42.74, lat:13.01, r:1, dx:-9, anchor:"end"},
+  {n:"Beylul",      lon:42.36, lat:13.26, r:0, dx:-8, anchor:"end", z:2.4},
+  {n:"Rahayta",     lon:42.68, lat:12.71, r:0, dx:-8, anchor:"end", z:2},
+  {n:"Edd",         lon:41.69, lat:13.93, r:0, dx:-8, anchor:"end", z:2.4},
+  {n:"Massaoua",    lon:39.47, lat:15.61, r:1, dx:8},
+  {n:"Asmara",      lon:38.93, lat:15.33, r:2, dx:8,  dy:-8},
+  {n:"Zeila",       lon:43.47, lat:11.35, r:1, dx:8,  dy:10},
+  {n:"Berbera",     lon:45.01, lat:10.44, r:1, dx:8},
+  {n:"Borama",      lon:43.18, lat:9.94,  r:1, dx:-8, anchor:"end"},
+  {n:"Hargeisa",    lon:44.06, lat:9.56,  r:2, dx:8},
+  {n:"Semera",      lon:41.00, lat:11.79, r:1, dx:8},
+  {n:"Asaita",      lon:41.44, lat:11.57, r:0, dx:8,  z:1.6},
+  {n:"Dire Dawa",   lon:41.87, lat:9.60,  r:1, dx:8},
+  {n:"Mekele",      lon:39.47, lat:13.50, r:1, dx:8}
+];
+
+const CAMPS = [
+  {n:"Markazi", sub:"Yéménites · 5 %", lon:43.28, lat:11.98, dx:9, dy:12},
+  {n:"Holl-Holl", sub:"23 % des réfugiés", lon:42.95, lat:11.31, dx:9},
+  {n:"Ali Addeh", sub:"56 % des réfugiés", lon:42.71, lat:11.14, dx:-9, anchor:"end", dy:14},
+  {n:"Kharaz", sub:"réfugiés somaliens", lon:43.99, lat:12.94, dx:9, approx:true},
+  {n:"Bassateen", sub:"« Mogadiscio du Yémen »", lon:45.00, lat:12.83, dx:9, dy:-9}
+];
+
+const FLOWS = [
+  {from:[41.10,11.72], to:[43.10,11.90], curve:-.16, lab:"Route orientale — Éthiopie → Obock", val:"115 000 sorties (2025)"},
+  {from:[43.30,11.99], to:[43.40,12.95], curve:-.42, lab:"Traversée du détroit", val:"94 000 départs (janv.–sept. 2025)", main:true},
+  {from:[43.62,12.72], to:[43.36,11.93], curve:-.30, lab:"Retours spontanés", val:"12 000 (2025)", ret:true},
+  {from:[44.60,12.90], to:[43.42,11.72], curve:.26, lab:"Réfugiés yéménites → Djibouti", val:"> 40 000 (2017)", ret:true},
+  {from:[43.60,11.30], to:[44.85,12.72], curve:-.20, lab:"Somaliens → Aden", val:"≈ 46 750 réfugiés enregistrés"}
+];
+
+const DISPUTES = [
+  {n:"Îles Hanish", sub:"Yémen — sentence CPA, 9 oct. 1998", lon:42.75, lat:13.72, dx:-10, anchor:"end"},
+  {n:"Zuqar", sub:"Yémen — même sentence", lon:42.75, lat:14.02, dx:-10, anchor:"end", z:1.6},
+  {n:"Doumeira", sub:"contesté Érythrée / Djibouti depuis 2008", lon:43.14, lat:12.71, dx:-10, anchor:"end"},
+  {n:"Sept Frères (Sawabi)", sub:"Djibouti", lon:43.47, lat:12.50, dx:9, z:1.6},
+  {n:"Mohabbakah & Haycock", sub:"Érythrée — sentence CPA 1998", lon:42.20, lat:13.40, dx:-10, anchor:"end", z:2}
+];
+
+const HISTORY = [
+  {n:"Sultanat de Tadjourah", sub:"XVᵉ s. – 1885 · Afar", lon:42.88, lat:11.79, dy:-14},
+  {n:"Sultanat de Rahayta", sub:"Afar · côte de Denkalia", lon:42.68, lat:12.71, dy:-14},
+  {n:"Sultanat d'Aussa", sub:"1734 · dynastie Mudaito", lon:41.44, lat:11.57, dy:-14},
+  {n:"Sultanat de Zeila", sub:"port de la Corne · Adal", lon:43.47, lat:11.35, dy:-14},
+  {n:"Sultanat ʿabdali de Lahej", sub:"1728 – 1967", lon:44.88, lat:13.06, dy:-14},
+  {n:"Zabid", sub:"capitale ziyadide, foyer chaféite", lon:43.32, lat:14.20, dy:-14},
+  {n:"Aden britannique", sub:"1839 – 1967", lon:45.03, lat:12.79, dy:-22},
+  {n:"Obock français", sub:"traité de 1862", lon:43.29, lat:11.97, dy:-14}
+];
+
+/* Limite confessionnelle approximative zaydite / chaféite */
+const CREED = [[42.90,15.25],[43.60,15.05],[44.30,14.62],[45.20,14.60],[46.20,15.00],[47.50,15.40]];
+
+const SEAS = [
+  {n:"MER  ROUGE", lon:41.20, lat:14.90, s:30},
+  {n:"Golfe de Tadjoura", lon:42.72, lat:11.66, s:13},
+  {n:"GOLFE  D'ADEN", lon:46.20, lat:11.70, s:26},
+  {n:"Mer d'Arabie", lon:47.90, lat:10.60, s:16},
+  {n:"Baie d'Assab", lon:42.30, lat:12.90, s:11}
+];
+
+const COUNTRIES = [
+  {n:"YÉMEN", lon:46.90, lat:14.15, s:30},
+  {n:"ÉRYTHRÉE", lon:40.90, lat:14.35, s:19},
+  {n:"ÉTHIOPIE", lon:39.90, lat:10.20, s:26},
+  {n:"DJIBOUTI", lon:42.45, lat:11.85, s:14},
+  {n:"SOMALILAND", lon:46.70, lat:9.45, s:18},
+  {n:"ARABIE  SAOUDITE", lon:44.90, lat:17.10, s:16}
+];
+
+/* =========================================================================
+   3. RENDU DE LA CARTE
+   ========================================================================= */
+const SVG = "http://www.w3.org/2000/svg";
+const FF = {
+  serif:"'Hoefler Text','Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif",
+  sans:"ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif",
+  mono:"ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
+};
+const map = document.getElementById("map");
+const el = (t,a={}) => { const n = document.createElementNS(SVG,t);
+  for (const k in a) if (a[k]!==undefined && a[k]!==null) n.setAttribute(k,a[k]); return n; };
+const g = (id,cls) => el("g",{id:id, class:cls});
+/* éclaircit une couleur pour l'étiquette posée sur son propre aplat */
+function tint(hex,amt){
+  const n=parseInt(hex.slice(1),16), r=n>>16, gg=(n>>8)&255, b=n&255;
+  const m=v=>Math.round(v+(255-v)*amt);
+  return "#"+[m(r),m(gg),m(b)].map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const VIEWS = {
+  region:  [38.60,9.20,48.40,17.45],
+  detroit: [42.30,11.30,44.30,13.45],
+  corne:   [39.80,9.20,45.60,13.20],
+  yemen:   [42.40,12.20,48.00,17.20]
+};
+
+map.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
+map.setAttribute("preserveAspectRatio","xMidYMid meet");
+
+/* --- défs : dégradés, motifs, flèches, masque de terre --- */
+const defs = el("defs");
+defs.innerHTML = `
+<linearGradient id="seagrad" x1="0" y1="0" x2="0.3" y2="1">
+  <stop offset="0%" stop-color="#153F51"/><stop offset="55%" stop-color="#10303E"/>
+  <stop offset="100%" stop-color="#0A2029"/>
+</linearGradient>
+<linearGradient id="landgrad" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#EDE4D1"/><stop offset="100%" stop-color="#DACDB1"/>
+</linearGradient>
+<pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+  <line x1="0" y1="0" x2="0" y2="7" stroke="#0A2029" stroke-width="1.1" opacity=".28"/>
+</pattern>
+<marker id="arw" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+  <path d="M0,1 L9,5 L0,9 z" fill="#F2E3A8"/>
+</marker>
+<marker id="arw2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+  <path d="M0,1 L9,5 L0,9 z" fill="#79C6E8"/>
+</marker>
+<filter id="seaglow" x="-10%" y="-10%" width="120%" height="120%">
+  <feGaussianBlur stdDeviation="6" result="b"/><feBlend in="SourceGraphic" in2="b"/>
+</filter>`;
+map.appendChild(defs);
+
+/* mer */
+map.appendChild(el("rect",{x:0,y:0,width:M.w,height:M.h,fill:"url(#seagrad)"}));
+
+/* graticule */
+const grat = g("grat");
+for (let lon=39; lon<=48; lon++){
+  grat.appendChild(el("line",{x1:X(lon),y1:0,x2:X(lon),y2:M.h,stroke:"#2A5568","stroke-width":.6,opacity:.35}));
+}
+for (let lat=10; lat<=17; lat++){
+  grat.appendChild(el("line",{x1:0,y1:Y(lat),x2:M.w,y2:Y(lat),stroke:"#2A5568","stroke-width":.6,opacity:.35}));
+}
+map.appendChild(grat);
+
+/* terres + masque */
+const landClip = el("clipPath",{id:"landclip"});
+const land = g("land");
+const ORDER = ["Saudi Arabia","Yemen","Eritrea","Ethiopia","Djibouti","Somaliland","_islands"];
+ORDER.forEach(k=>{
+  const d = GEO.paths[k]; if(!d) return;
+  land.appendChild(el("path",{d, fill:"url(#landgrad)", stroke:"none"}));
+  landClip.appendChild(el("path",{d}));
+});
+defs.appendChild(landClip);
+/* halo côtier */
+const coast = g("coast");
+ORDER.forEach(k=>{ const d=GEO.paths[k]; if(!d) return;
+  coast.appendChild(el("path",{d, fill:"none", stroke:"#0A2029", "stroke-width":1.4, opacity:.55,
+    "data-sw":"1.4", "vector-effect":"non-scaling-stroke"}));
+});
+map.appendChild(land); map.appendChild(coast);
+
+/* aires de peuplement */
+const zones = g("zones","layer-peoples");
+const zoneLabels = g("zonelabels","layer-peoples");
+GROUPS.filter(x=>x.zone).forEach(grp=>{
+  const d = "M" + grp.zone.map(p=>P(p[0],p[1])).join(" ") + "Z";
+  const path = el("path",{d, fill:grp.color, "fill-opacity":.42, stroke:grp.color,
+    "stroke-width":2.2, "stroke-opacity":.85, "clip-path":"url(#landclip)",
+    "data-sw":"2.2", "data-group":grp.id, class:"zone", tabindex:"0",
+    role:"button", "aria-label":grp.name+" — "+grp.pop});
+  zones.appendChild(path);
+  if (grp.lab){
+    const t = el("text",{x:X(grp.lab[0]), y:Y(grp.lab[1]), "data-fs":grp.labsize||18,
+      "font-size":grp.labsize||18, fill:tint(grp.color,.45), class:"zlab", "text-anchor":"middle",
+      "font-family":FF.sans, "letter-spacing":"2.4", "font-weight":"600",
+      stroke:"#0A2029","stroke-width":"3.4","paint-order":"stroke","data-sw":"3.4","pointer-events":"none"});
+    t.textContent = grp.name.toUpperCase();
+    zoneLabels.appendChild(t);
+  }
+});
+map.appendChild(zones);
+
+/* frontières d'État */
+const bord = g("borders");
+["Yemen","Eritrea","Ethiopia","Djibouti","Somaliland","Saudi Arabia"].forEach(k=>{
+  const d=GEO.paths[k]; if(!d) return;
+  bord.appendChild(el("path",{d, fill:"none", stroke:"#5A4A32", "stroke-width":1.6,
+    "stroke-dasharray":"7 4", opacity:.75, "data-sw":"1.6"}));
+});
+map.appendChild(bord);
+map.appendChild(zoneLabels);
+
+/* limite confessionnelle */
+const creed = g("creed","layer-creed");
+creed.appendChild(el("path",{d:"M"+CREED.map(p=>P(p[0],p[1])).join(" "), fill:"none",
+  stroke:"#F2E3A8","stroke-width":2.6,"stroke-dasharray":"2 7","stroke-linecap":"round","data-sw":"2.6",opacity:.9}));
+const ct = el("text",{x:X(46.4),y:Y(14.85),"data-fs":13,"font-size":13,fill:"#F2E3A8",
+  "font-family":FF.sans,"letter-spacing":"1.2",stroke:"#0A2029","stroke-width":3,"paint-order":"stroke","data-sw":"3"});
+ct.textContent = "limite approximative zaydite / chaféite";
+creed.appendChild(ct);
+creed.style.display="none";
+map.appendChild(creed);
+
+/* flux migratoires */
+const flows = g("flows","layer-flows");
+FLOWS.forEach((f,i)=>{
+  const [x1,y1]=[X(f.from[0]),Y(f.from[1])], [x2,y2]=[X(f.to[0]),Y(f.to[1])];
+  const mx=(x1+x2)/2, my=(y1+y2)/2, dx=x2-x1, dy=y2-y1;
+  const cx=mx - dy*f.curve, cy=my + dx*f.curve;
+  const col = f.ret ? "#79C6E8" : "#F2E3A8";
+  const p = el("path",{d:`M${x1},${y1} Q${cx},${cy} ${x2},${y2}`, fill:"none", stroke:col,
+    "stroke-width":f.main?4:2.4, "stroke-linecap":"round", opacity:.9,
+    "marker-end":f.ret?"url(#arw2)":"url(#arw)", "data-sw":f.main?4:2.4,
+    "data-flow":i, class:"flow", "stroke-dasharray":f.main?"none":"10 6"});
+  flows.appendChild(p);
+});
+map.appendChild(flows);
+
+/* hydronymes */
+const seas = g("seas");
+SEAS.forEach(s=>{
+  const t = el("text",{x:X(s.lon), y:Y(s.lat), "data-fs":s.s, "font-size":s.s, fill:"#7FC6DC",
+    "font-family":FF.serif, "font-style":"italic", "text-anchor":"middle",
+    "letter-spacing":"1.5", opacity:.92});
+  t.textContent = s.n; seas.appendChild(t);
+});
+map.appendChild(seas);
+
+/* toponymes d'État */
+const cnt = g("countries");
+COUNTRIES.forEach(c=>{
+  const t = el("text",{x:X(c.lon), y:Y(c.lat), "data-fs":c.s, "font-size":c.s, fill:"#5C4B33",
+    "font-family":FF.serif, "text-anchor":"middle", "letter-spacing":"4", opacity:.85});
+  t.textContent = c.n; cnt.appendChild(t);
+});
+map.appendChild(cnt);
+
+/* villes */
+const cities = g("cities","layer-cities");
+CITIES.forEach(c=>{
+  const gg = el("g",{class:"city","data-z":c.z||0});
+  const r = c.r===2?6:(c.r===1?4.6:3.4);
+  gg.appendChild(el("circle",{cx:X(c.lon),cy:Y(c.lat),r,fill:"#F6F1E4",stroke:"#1B2B33",
+    "stroke-width":1.8,"data-r":r,"data-sw":1.8}));
+  if (c.r===2) gg.appendChild(el("circle",{cx:X(c.lon),cy:Y(c.lat),r:r+3.6,fill:"none",
+    stroke:"#F6F1E4","stroke-width":1.2,opacity:.6,"data-r":r+3.6,"data-sw":1.2}));
+  const t = el("text",{x:X(c.lon)+(c.dx||0), y:Y(c.lat)+(c.dy||4.5), "data-fs":c.r===2?19:15.5,
+    "font-size":c.r===2?19:15.5, fill:"#22323B", "font-family":FF.sans,
+    "font-weight":c.r===2?"600":"400", "text-anchor":c.anchor||"start",
+    stroke:"#F1E8D4","stroke-width":3.2,"paint-order":"stroke","data-sw":3.2});
+  t.textContent = c.n; gg.appendChild(t);
+  cities.appendChild(gg);
+});
+map.appendChild(cities);
+
+/* camps */
+const camps = g("camps","layer-camps");
+CAMPS.forEach(c=>{
+  const x=X(c.lon), y=Y(c.lat);
+  const gg = el("g",{class:"camp"});
+  gg.appendChild(el("path",{d:`M${x-6},${y+5} L${x},${y-6} L${x+6},${y+5} Z`, fill:"#79C6E8",
+    stroke:"#0A2029","stroke-width":1.4,"data-sw":1.4,"data-tri":`${x}|${y}`}));
+  const t = el("text",{x:x+(c.dx||0), y:y+(c.dy||-10), "data-fs":14.5, "font-size":14.5, fill:"#0E3A4A",
+    "font-family":FF.sans, "font-weight":"600", "text-anchor":c.anchor||"start",
+    stroke:"#DCEEF6","stroke-width":3,"paint-order":"stroke","data-sw":3});
+  t.textContent = c.n + (c.approx?" *":"");
+  gg.appendChild(t);
+  camps.appendChild(gg);
+});
+map.appendChild(camps);
+
+/* différends & îles */
+const disp = g("disputes","layer-disputes");
+DISPUTES.forEach(d=>{
+  const x=X(d.lon), y=Y(d.lat);
+  const gg = el("g",{class:"disp","data-z":d.z||0});
+  gg.appendChild(el("circle",{cx:x,cy:y,r:9,fill:"none",stroke:"#E2685F","stroke-width":1.8,
+    "stroke-dasharray":"3 3","data-r":9,"data-sw":1.8}));
+  const t = el("text",{x:x+(d.dx||0), y:y+4, "data-fs":14.5,"font-size":14.5, fill:"#E2685F",
+    "font-family":FF.sans, "text-anchor":d.anchor||"start", "font-weight":"600",
+    stroke:"#0A2029","stroke-width":3,"paint-order":"stroke","data-sw":3});
+  t.textContent = d.n; gg.appendChild(t);
+  disp.appendChild(gg);
+});
+map.appendChild(disp);
+
+/* repères historiques */
+const hist = g("history","layer-history");
+HISTORY.forEach(h=>{
+  const x=X(h.lon), y=Y(h.lat);
+  const gg = el("g");
+  gg.appendChild(el("path",{d:`M${x-5},${y-5} L${x+5},${y+5} M${x+5},${y-5} L${x-5},${y+5}`,
+    stroke:"#8A6A3A","stroke-width":2,"data-sw":2}));
+  const t = el("text",{x:x+8, y:y+(h.dy||-12), "data-fs":13.5,"font-size":13.5, fill:"#6B5228",
+    "font-family":FF.serif,"font-style":"italic",
+    stroke:"#F1E8D4","stroke-width":3,"paint-order":"stroke","data-sw":3});
+  t.textContent = h.n; gg.appendChild(t);
+  hist.appendChild(gg);
+});
+hist.style.display="none";
+map.appendChild(hist);
+
+/* le détroit : cote, largeur, chenaux */
+const strait = g("strait");
+(function(){
+  const a=[43.295,12.465], b=[43.485,12.665];   // Ras Siyyan → Ras Menheli
+  strait.appendChild(el("line",{x1:X(a[0]),y1:Y(a[1]),x2:X(b[0]),y2:Y(b[1]),
+    stroke:"#FFFFFF","stroke-width":1.6,"stroke-dasharray":"5 4",opacity:.85,"data-sw":1.6}));
+  const t = el("text",{x:X(43.330), y:Y(12.520), "data-fs":15,"font-size":15, fill:"#FFFFFF",
+    "font-family":FF.mono, "text-anchor":"start",
+    stroke:"#0A2029","stroke-width":3.2,"paint-order":"stroke","data-sw":3.2});
+  t.textContent="≈ 30 km"; strait.appendChild(t);
+
+  const big = el("text",{x:X(43.52), y:Y(12.33), "data-fs":19,"font-size":19, fill:"#FFFFFF",
+    "font-family":FF.serif,"font-style":"italic","text-anchor":"middle","letter-spacing":"3",
+    stroke:"#0A2029","stroke-width":3.4,"paint-order":"stroke","data-sw":3.4});
+  big.textContent="BAB EL-MANDEB"; strait.appendChild(big);
+
+  [["Dact-el-Mayun · 25 km · −310 m",43.310,12.600,"start",4],
+   ["Bab Iskender · 3 km · −30 m",43.560,12.760,"start",4]].forEach(([txt,lon,lat,anc,dx])=>{
+    const c = el("text",{x:X(lon)+dx, y:Y(lat), "data-fs":12.5,"font-size":12.5, fill:"#BFE4EF",
+      "font-family":FF.mono,"text-anchor":anc,"data-z":1.6,
+      stroke:"#0A2029","stroke-width":2.6,"paint-order":"stroke","data-sw":2.6});
+    c.textContent=txt; strait.appendChild(c);
+  });
+  [["Ras Siyyan",43.297,12.462,"end",-8,14],["Ras Menheli",43.487,12.668,"start",11,30]]
+   .forEach(([txt,lon,lat,anc,dx,dy])=>{
+    const c = el("text",{x:X(lon)+dx, y:Y(lat)+dy, "data-fs":13,"font-size":13, fill:"#3A2E1E",
+      "font-family":FF.sans,"font-style":"italic","text-anchor":anc,"data-z":2.4,
+      stroke:"#F1E8D4","stroke-width":2.6,"paint-order":"stroke","data-sw":2.6});
+    c.textContent=txt; strait.appendChild(c);
+  });
+})();
+map.appendChild(strait);
+
+/* échelle + rose */
+const deco = g("deco");
+(function(){
+  const km = 100;
+  const lat0 = 10.1, lon0 = 39.0;
+  const dLon = km / (111.32 * Math.cos(lat0*Math.PI/180));
+  const x1=X(lon0), x2=X(lon0+dLon), y=Y(lat0);
+  deco.appendChild(el("rect",{x:x1-8,y:y-26,width:(x2-x1)+16,height:40,fill:"#0A2029",opacity:.62,rx:2}));
+  deco.appendChild(el("line",{x1,y1:y,x2,y2:y,stroke:"#E6EDF0","stroke-width":2.4,"data-sw":2.4}));
+  [x1,x2].forEach(xx=>deco.appendChild(el("line",{x1:xx,y1:y-5,x2:xx,y2:y+5,stroke:"#E6EDF0","stroke-width":2.4,"data-sw":2.4})));
+  deco.appendChild(el("line",{x1,y1:y,x2:(x1+x2)/2,y2:y,stroke:"#E6EDF0","stroke-width":6,"data-sw":6,opacity:.55}));
+  const t = el("text",{x:x1,y:y-11,"data-fs":13,"font-size":13,fill:"#E6EDF0","font-family":FF.mono});
+  t.textContent="0        50       100 km"; deco.appendChild(t);
+
+  const nx=X(47.9), ny=Y(16.9);
+  deco.appendChild(el("path",{d:`M${nx},${ny-26} L${nx+7},${ny+6} L${nx},${ny-2} L${nx-7},${ny+6} Z`,
+    fill:"#E6EDF0",opacity:.85}));
+  const n = el("text",{x:nx,y:ny+22,"data-fs":14,"font-size":14,fill:"#E6EDF0",
+    "font-family":FF.mono,"text-anchor":"middle"});
+  n.textContent="N"; deco.appendChild(n);
+})();
+map.appendChild(deco);
+
+/* points de communauté (sans aire propre) */
+const pts = g("points","layer-peoples");
+GROUPS.filter(x=>x.pts && x.pts.length).forEach(grp=>{
+  grp.pts.forEach(p=>{
+    const c = el("circle",{cx:X(p[0]),cy:Y(p[1]),r:11,fill:grp.color,"fill-opacity":.30,
+      stroke:grp.color,"stroke-width":2.2,"data-r":11,"data-sw":2.2,
+      "data-group":grp.id, class:"zone", tabindex:"0", role:"button",
+      "aria-label":grp.name+" — "+grp.pop});
+    pts.appendChild(c);
+  });
+});
+map.appendChild(pts);
+
+/* =========================================================================
+   4. ZOOM, PAN, MISE À L'ÉCHELLE DES SYMBOLES
+   ========================================================================= */
+let vb = {x:0,y:0,w:M.w,h:M.h}, k = 1;
+const scalables = () => map.querySelectorAll("[data-fs],[data-r],[data-sw]");
+
+function applyView(anim){
+  map.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  k = M.w / vb.w;
+  scalables().forEach(n=>{
+    const fs=n.dataset.fs, r=n.dataset.r, sw=n.dataset.sw;
+    if(fs) n.setAttribute("font-size", (+fs/k).toFixed(2));
+    if(r)  n.setAttribute("r", (+r/k).toFixed(2));
+    if(sw) n.setAttribute("stroke-width", (+sw/k).toFixed(2));
+  });
+  map.querySelectorAll("[data-z]").forEach(n=>{
+    const need = +n.dataset.z; if(!need) return;
+    n.style.display = (k >= need) ? "" : "none";
+  });
+  map.querySelectorAll(".camp path[data-tri]").forEach(n=>{
+    const [cx,cy]=n.dataset.tri.split("|").map(Number); const s=1/k;
+    n.setAttribute("d",`M${cx-6*s},${cy+5*s} L${cx},${cy-6*s} L${cx+6*s},${cy+5*s} Z`);
+  });
+  map.querySelectorAll("#deco path").forEach(()=>{});
+}
+function setBox(lon0,lat0,lon1,lat1){
+  const x0=X(lon0), x1=X(lon1), y0=Y(lat1), y1=Y(lat0);
+  let w=x1-x0, h=y1-y0;
+  const ar = M.w/M.h;
+  if (w/h > ar) h = w/ar; else w = h*ar;
+  vb = {x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - h/2, w, h};
+  applyView();
+}
+setBox(...VIEWS.region);
+/* lien profond : #carte-detroit, #carte-corne, #carte-yemen */
+(function(){
+  const m = /^#carte-(\w+)$/.exec(location.hash||"");
+  if(m && VIEWS[m[1]]){
+    setBox(...VIEWS[m[1]]);
+    document.querySelectorAll("#views .btn").forEach(x=>
+      x.setAttribute("aria-pressed", x.dataset.view===m[1]));
+  }
+})();
+
+document.getElementById("views").addEventListener("click", e=>{
+  const b = e.target.closest("[data-view]"); if(!b) return;
+  document.querySelectorAll("#views .btn").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  setBox(...VIEWS[b.dataset.view]);
+});
+
+map.addEventListener("wheel", e=>{
+  e.preventDefault();
+  const rect = map.getBoundingClientRect();
+  const mx = vb.x + (e.clientX-rect.left)/rect.width * vb.w;
+  const my = vb.y + (e.clientY-rect.top)/rect.height * vb.h;
+  const f = e.deltaY > 0 ? 1.18 : 1/1.18;
+  const nw = Math.min(M.w*1.2, Math.max(M.w/16, vb.w*f));
+  const nh = nw * (vb.h/vb.w);
+  vb = {x: mx - (mx-vb.x)*(nw/vb.w), y: my - (my-vb.y)*(nh/vb.h), w:nw, h:nh};
+  applyView();
+},{passive:false});
+
+let drag=null;
+map.addEventListener("pointerdown", e=>{
+  drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y}; map.classList.add("dragging");
+  map.setPointerCapture(e.pointerId);
+});
+map.addEventListener("pointermove", e=>{
+  if(!drag) return;
+  const rect=map.getBoundingClientRect();
+  vb.x = drag.vx - (e.clientX-drag.x)/rect.width*vb.w;
+  vb.y = drag.vy - (e.clientY-drag.y)/rect.height*vb.h;
+  applyView();
+});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>
+  map.addEventListener(ev, ()=>{drag=null; map.classList.remove("dragging");}));
+
+/* =========================================================================
+   5. CALQUES
+   ========================================================================= */
+const LAYER_NODES = {
+  peoples:[zones,zoneLabels,pts], cities:[cities], flows:[flows],
+  camps:[camps], disputes:[disp], history:[hist], creed:[creed]
+};
+document.getElementById("layers").addEventListener("click", e=>{
+  const b = e.target.closest("[data-layer]"); if(!b) return;
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on);
+  LAYER_NODES[b.dataset.layer].forEach(n=> n.style.display = on ? "" : "none");
+});
+
+/* =========================================================================
+   6. INFOBULLE + MISE EN ÉVIDENCE
+   ========================================================================= */
+const tip = document.getElementById("tip");
+const byId = id => GROUPS.find(x=>x.id===id);
+function showTip(e, grp){
+  tip.innerHTML = `<b>${grp.name}</b><span class="p">${grp.pop}</span>
+    <span class="w">${grp.where}</span>`;
+  tip.style.opacity = 1; moveTip(e);
+}
+function moveTip(e){
+  const pad=14, w=tip.offsetWidth, h=tip.offsetHeight;
+  let x=e.clientX+pad, y=e.clientY+pad;
+  if(x+w > innerWidth-8) x = e.clientX-w-pad;
+  if(y+h > innerHeight-8) y = e.clientY-h-pad;
+  tip.style.left=x+"px"; tip.style.top=y+"px";
+}
+map.addEventListener("pointerover", e=>{
+  const z = e.target.closest("[data-group]"); if(!z) return;
+  const grp = byId(z.dataset.group); if(!grp) return;
+  showTip(e, grp); highlight(grp.id, true);
+});
+map.addEventListener("pointermove", e=>{ if(tip.style.opacity==="1" && !drag) moveTip(e); });
+map.addEventListener("pointerout", e=>{
+  const z = e.target.closest("[data-group]"); if(!z) return;
+  tip.style.opacity=0; highlight(z.dataset.group, false);
+});
+map.addEventListener("pointerover", e=>{
+  const f = e.target.closest("[data-flow]"); if(!f) return;
+  const fl = FLOWS[+f.dataset.flow];
+  tip.innerHTML = `<b>${fl.lab}</b><span class="p">${fl.val}</span>`;
+  tip.style.opacity=1; moveTip(e);
+});
+map.addEventListener("pointerout", e=>{ if(e.target.closest("[data-flow]")) tip.style.opacity=0; });
+
+function highlight(id,on){
+  map.querySelectorAll(`[data-group="${id}"]`).forEach(n=>{
+    n.setAttribute("fill-opacity", on ? .72 : (n.tagName==="circle" ? .30 : .42));
+  });
+  document.querySelectorAll(`.lg[data-g="${id}"]`).forEach(n=>n.setAttribute("aria-pressed",on));
+  const card = document.getElementById("card-"+id);
+  if(card) card.classList.toggle("hl", on);
+}
+map.addEventListener("click", e=>{
+  const z = e.target.closest("[data-group]"); if(!z) return;
+  document.getElementById("card-"+z.dataset.group)
+    ?.scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+/* =========================================================================
+   7. LÉGENDE
+   ========================================================================= */
+const legend = document.getElementById("legend");
+function lgItem(grp){
+  const b=document.createElement("button");
+  b.className="lg"; b.dataset.g=grp.id; b.type="button";
+  b.innerHTML = `<span class="sw" style="background:${grp.color}"></span>
+    <span>${grp.name}<small>${grp.pop}</small></span>`;
+  b.addEventListener("pointerenter",()=>highlight(grp.id,true));
+  b.addEventListener("pointerleave",()=>highlight(grp.id,false));
+  b.addEventListener("click",()=>document.getElementById("card-"+grp.id)
+    ?.scrollIntoView({behavior:"smooth",block:"center"}));
+  return b;
+}
+function lgTitle(t){ const h=document.createElement("h3"); h.textContent=t; return h; }
+legend.appendChild(lgTitle("Rive africaine"));
+GROUPS.filter(x=>x.shore==="Afrique").forEach(x=>legend.appendChild(lgItem(x)));
+legend.appendChild(lgTitle("Rive arabique"));
+GROUPS.filter(x=>x.shore==="Arabie").forEach(x=>legend.appendChild(lgItem(x)));
+legend.appendChild(lgTitle("Passage"));
+GROUPS.filter(x=>x.shore==="Passage").forEach(x=>legend.appendChild(lgItem(x)));
+legend.appendChild(lgTitle("Figurés"));
+const keys = [
+  ['<circle cx="9" cy="9" r="5" fill="#F6F1E4" stroke="#1B2B33" stroke-width="1.6"/>','Ville'],
+  ['<path d="M3,14 L9,3 L15,14 Z" fill="#79C6E8" stroke="#0A2029" stroke-width="1.2"/>','Camp de réfugiés'],
+  ['<circle cx="9" cy="9" r="7" fill="none" stroke="#E2685F" stroke-width="1.6" stroke-dasharray="3 3"/>','Île ou zone contestée'],
+  ['<line x1="1" y1="9" x2="16" y2="9" stroke="#F2E3A8" stroke-width="2.4"/><path d="M12,5 L17,9 L12,13z" fill="#F2E3A8"/>','Flux migratoire aller'],
+  ['<line x1="1" y1="9" x2="16" y2="9" stroke="#79C6E8" stroke-width="2.4"/><path d="M12,5 L17,9 L12,13z" fill="#79C6E8"/>','Retour ou asile'],
+  ['<path d="M2,14 L8,4 M8,14 L2,4" stroke="#8A6A3A" stroke-width="2"/>','Repère historique']
+];
+keys.forEach(([svg,label])=>{
+  const d=document.createElement("div"); d.className="lgkey";
+  d.innerHTML=`<svg width="18" height="18" viewBox="0 0 18 18">${svg}</svg><span>${label}</span>`;
+  legend.appendChild(d);
+});
+const foot=document.createElement("p");
+foot.style.cssText="font-size:.68rem;color:var(--text-3);margin:14px 0 0;line-height:1.5";
+foot.innerHTML="Aires de peuplement principal, généralisées. Les franges se recouvrent ; les villes sont plurielles. * emplacement approché.";
+legend.appendChild(foot);
+
+/* =========================================================================
+   8. FICHES, GRAPHIQUE, TABLEAU, SOURCES
+   ========================================================================= */
+const fmt = n => n.toLocaleString("fr-FR").replace(/ /g," ");
+const cards = document.getElementById("cards");
+GROUPS.forEach(grp=>{
+  const c = document.createElement("article");
+  c.className="card"; c.id="card-"+grp.id;
+  const brk = grp.brk?.map(([a,b,cc])=>
+    `<div><span>${a}${cc?`<em>${cc}</em>`:""}</span><span>${b}</span></div>`).join("") || "";
+  c.innerHTML = `
+    <div class="top">
+      <span class="dot" style="background:${grp.color}"></span>
+      <div><h3>${grp.name}</h3>${grp.endo?`<div class="endo">${grp.endo}</div>`:""}</div>
+    </div>
+    <div class="pop">${grp.pop}</div>
+    <div class="popnote">${grp.popnote}</div>
+    <p style="margin:0;font-size:.88rem;color:var(--text-2)">${grp.desc}</p>
+    <dl>
+      <dt>Langue</dt><dd>${grp.fam}</dd>
+      <dt>Religion</dt><dd>${grp.rel}</dd>
+      <dt>Aire</dt><dd>${grp.where}</dd>
+    </dl>
+    ${brk?`<div class="brk">${brk}</div>`:""}
+    <p style="margin:0;font-size:.8rem;color:var(--text-3);border-top:1px dashed var(--line);padding-top:9px">
+      <strong style="color:var(--text-2);font-weight:600">Repère historique.</strong> ${grp.hist}</p>
+    <div class="tags">
+      <span class="tag c-${grp.conf}">fiabilité ${grp.conf}</span>
+      ${[...new Set(grp.src.map(s=>SOURCES[s][0]))].map(n=>`<span class="tag">${n}</span>`).join("")}
+    </div>`;
+  c.addEventListener("pointerenter",()=>highlight(grp.id,true));
+  c.addEventListener("pointerleave",()=>highlight(grp.id,false));
+  cards.appendChild(c);
+});
+
+/* graphique : fourchettes d'effectifs, une seule série, échelle linéaire */
+const chart = document.getElementById("chart");
+const CH = GROUPS.filter(x=>x.high>=20000 && x.id!=="refugies" && x.id!=="migrants")
+  .sort((a,b)=>b.high-a.high);
+const SCALEMAX = 14e6;
+const compact = v => v>=1e6 ? (v/1e6).toFixed(v%1e6?1:0).replace(".",",")+" M"
+                            : Math.round(v/1000)+" k";
+const range = (lo,hi) => {
+  const same = (lo>=1e6)===(hi>=1e6);
+  return same ? compact(lo).replace(/ (M|k)$/,"") + " – " + compact(hi)
+              : compact(lo) + " – " + compact(hi);
+};
+CH.forEach(x=>{
+  const wide = x.high/Math.max(x.low,1) > 2.2;
+  const left = (x.low/SCALEMAX)*100, width = Math.max(((x.high-x.low)/SCALEMAX)*100, 1);
+  const row=document.createElement("div"); row.className="crow";
+  row.innerHTML = `<div class="cn"><i style="background:${x.color}"></i>${x.name}</div>
+    <div class="track"><span class="bar ${wide?"est":""}" style="left:${left}%;width:${width}%"></span></div>
+    <div class="cv">${range(x.low,x.high)}</div>`;
+  row.title = x.name+" : "+x.pop;
+  row.addEventListener("pointerenter",()=>highlight(x.id,true));
+  row.addEventListener("pointerleave",()=>highlight(x.id,false));
+  chart.appendChild(row);
+});
+const ax=document.createElement("div"); ax.className="axis";
+ax.innerHTML=`<div></div><div class="ticks"><span>0</span><span>3,5 M</span><span>7 M</span>
+  <span>10,5 M</span><span>14 M</span></div><div style="text-align:right">personnes</div>`;
+chart.appendChild(ax);
+const axnote=document.createElement("p");
+axnote.style.cssText="margin:10px 0 0;font-size:.74rem;color:var(--text-3)";
+axnote.textContent="Échelle linéaire, de 0 à 14 millions. Barre hachurée : fourchette haute plus de deux fois supérieure à la fourchette basse — l'effectif réel est inconnu. Les zaydites et les chaféites des hautes terres sont des ensembles confessionnels et régionaux, non des groupes ethnolinguistiques : ils figurent ici pour l'ordre de grandeur.";
+chart.appendChild(axnote);
+
+/* tableau des mobilités */
+const FLOWTAB = [
+  ["Mouvements sur la route orientale","506 600","2025","Éthiopie → Djibouti → Yémen → Golfe","OIM — DTM"],
+  ["Sorties d'Éthiopie","115 000","2025","Frontières terrestres","OIM — DTM"],
+  ["Départs depuis la côte d'Obock","94 000","janv.–sept. 2025","Obock, Djibouti","HCR / OIM"],
+  ["Départs depuis Obock (année pleine)","76 600","2024","Obock, Djibouti","HCR"],
+  ["Retours spontanés vers la Corne","12 000","2025","82 % via la côte d'Obock","OIM — DTM"],
+  ["Réfugiés et demandeurs d'asile à Djibouti","33 360","avril 2025","Ali Addeh, Holl-Holl, Markazi","HCR"],
+  ["— dont Éthiopiens","42,4 %","avril 2025","","HCR"],
+  ["— dont Somaliens","41,3 %","avril 2025","","HCR"],
+  ["— dont Yéménites","11,2 %","avril 2025","","HCR"],
+  ["Réfugiés yéménites accueillis à Djibouti","> 40 000","2017","Markazi, Djibouti-ville","Sana'a Center"],
+  ["Somaliens réfugiés enregistrés au Yémen","≈ 46 750","estimation","Bassateen, Kharaz, Mukalla","HCR / Wikipedia"],
+  ["Pétrole transitant par le détroit","4,0 M barils/jour","2024","Bab el-Mandeb","EIA"],
+  ["Pétrole transitant par le détroit","8,7 M barils/jour","2023","Bab el-Mandeb","EIA"]
+];
+const tb = document.getElementById("flowrows");
+FLOWTAB.forEach(r=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML = `<td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td>`;
+  tb.appendChild(tr);
+});
+
+/* sources */
+const sl = document.getElementById("srclist");
+Object.values(SOURCES).forEach(([name,desc,url])=>{
+  const li=document.createElement("li");
+  li.innerHTML = `<strong style="color:var(--text)">${name}</strong> — ${desc}. <a href="${url}" target="_blank" rel="noopener">lien</a>`;
+  sl.appendChild(li);
+});
+
+/* export SVG */
+document.getElementById("dl").addEventListener("click",()=>{
+  const clone = map.cloneNode(true);
+  clone.setAttribute("xmlns",SVG);
+  clone.setAttribute("width",M.w); clone.setAttribute("height",M.h);
+  const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+clone.outerHTML],
+    {type:"image/svg+xml"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="bab-el-mandeb-peuples.svg"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+</script>
+</body>
+</html>
