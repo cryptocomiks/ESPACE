@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wais Consulting — Relations Internationales &amp; Géopolitique</title>
+<meta name="description" content="Wais Consulting — cabinet de conseil en relations internationales et géopolitique. Analyse, risque pays, diplomatie économique et stratégie internationale.">
+<meta name="theme-color" content="#F7EFDF">
+<meta property="og:title" content="Wais Consulting — Relations Internationales &amp; Géopolitique">
+<meta property="og:description" content="Lire le monde, dessiner vos trajectoires.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23F7EFDF'/><circle cx='50' cy='42' r='24' fill='%23FFC53D'/><path d='M8 72q14-12 28 0t28 0 28 0' stroke='%232CA6E0' stroke-width='9' fill='none' stroke-linecap='round'/></svg>">
+
+<style>
+/* ============================================================
+   WAIS CONSULTING — landing / loading page
+   Direction artistique : David Hockney — aplats saturés,
+   piscines, collines, tracés tremblés, papier chaud.
+   ============================================================ */
+
+:root{
+  --paper:#F7EFDF;
+  --paper-2:#FDF7EA;
+  --ink:#14283C;
+  --ink-soft:#4A5F72;
+
+  --pool:#2CA6E0;
+  --deep:#0E6BA8;
+  --aqua:#7FD1D8;
+  --pink:#F0567F;
+  --rose:#F7A8BE;
+  --sun:#FFC53D;
+  --orange:#F4762A;
+  --leaf:#4CAF6D;
+  --violet:#7B5CD6;
+  --red:#E24237;
+
+  --edge:3px;
+  --r:26px;
+  --max:1180px;
+
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Outfit',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.65;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body.is-loading{overflow:hidden;height:100%}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--sun);color:var(--ink)}
+
+/* --- grain / texture papier ------------------------------- */
+.grain{
+  position:fixed;inset:-120px;z-index:9998;pointer-events:none;
+  opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   PRÉCHARGEUR — le plongeon
+   ============================================================ */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--paper);
+  display:grid;place-items:center;
+  transition:opacity .5s ease;
+}
+#loader .pool-wrap{
+  position:relative;width:min(78vw,520px);
+}
+#loader .brand{
+  position:absolute;top:-4.6rem;left:0;right:0;
+  text-align:center;
+  font-family:var(--serif);
+  font-weight:800;font-size:clamp(2.4rem,9vw,4.4rem);
+  letter-spacing:-.045em;line-height:1;
+  color:var(--ink);
+}
+#loader .brand span{display:inline-block;opacity:0;transform:translateY(26px) rotate(-6deg);
+  animation:letterIn .75s cubic-bezier(.2,1.1,.3,1) forwards}
+@keyframes letterIn{to{opacity:1;transform:none}}
+#loader .sub{
+  position:absolute;bottom:-3.4rem;left:0;right:0;text-align:center;
+  font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;
+  color:var(--ink-soft);opacity:0;animation:fadeUp .8s .85s forwards;
+}
+#loader .count{
+  position:absolute;bottom:-3.4rem;right:0;
+  font-family:var(--serif);font-variant-numeric:tabular-nums;
+  font-weight:700;font-size:1rem;color:var(--pink);
+  opacity:0;animation:fadeUp .8s 1s forwards;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* rideau : panneaux d'aplats qui remontent */
+#curtain{position:fixed;inset:0;z-index:10000;display:flex;pointer-events:none}
+#curtain i{flex:1;transform:translateY(101%);background:var(--pool)}
+#curtain i:nth-child(2){background:var(--sun)}
+#curtain i:nth-child(3){background:var(--pink)}
+#curtain i:nth-child(4){background:var(--leaf)}
+#curtain i:nth-child(5){background:var(--violet)}
+.curtain-in i{animation:cUp .62s cubic-bezier(.7,0,.3,1) forwards}
+.curtain-out i{transform:translateY(0);animation:cOut .62s cubic-bezier(.7,0,.3,1) forwards}
+#curtain i:nth-child(1){animation-delay:0s}
+#curtain i:nth-child(2){animation-delay:.06s}
+#curtain i:nth-child(3){animation-delay:.12s}
+#curtain i:nth-child(4){animation-delay:.18s}
+#curtain i:nth-child(5){animation-delay:.24s}
+@keyframes cUp{to{transform:translateY(0)}}
+@keyframes cOut{to{transform:translateY(-101%)}}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;padding:1.05rem clamp(1.1rem,4vw,2.6rem);
+  background:rgba(247,239,223,.72);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:var(--edge) solid transparent;
+  transition:border-color .3s ease,background .3s ease;
+}
+nav.stuck{border-bottom-color:var(--ink);background:rgba(247,239,223,.92)}
+.logo{display:flex;align-items:center;gap:.6rem;font-family:var(--serif);font-weight:800;
+  font-size:1.32rem;letter-spacing:-.035em}
+.logo .blob{width:19px;height:19px;border-radius:50% 48% 52% 50%/48% 52% 48% 52%;
+  background:var(--pink);flex:none;animation:wob 6s ease-in-out infinite}
+@keyframes wob{
+  0%,100%{border-radius:50% 48% 52% 50%/48% 52% 48% 52%;transform:rotate(0)}
+  50%{border-radius:44% 56% 47% 53%/55% 44% 56% 45%;transform:rotate(16deg)}
+}
+.logo small{font-family:var(--sans);font-weight:400;font-size:.6rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--ink-soft);align-self:flex-end;padding-bottom:.34rem}
+.nav-links{display:flex;align-items:center;gap:1.7rem}
+.nav-links a{font-size:.82rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  position:relative;padding:.2rem 0}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-2px;height:3px;width:100%;
+  background:var(--pool);border-radius:3px;transform:scaleX(0);transform-origin:left;
+  transition:transform .3s cubic-bezier(.2,1,.3,1)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-links a.pill{border:var(--edge) solid var(--ink);border-radius:100px;padding:.42rem 1.05rem;
+  background:var(--sun);box-shadow:3px 3px 0 var(--ink);transition:transform .18s,box-shadow .18s}
+.nav-links a.pill::after{display:none}
+.nav-links a.pill:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+@media(max-width:720px){.nav-links a:not(.pill){display:none}}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;min-height:100svh;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:8rem clamp(1.1rem,4vw,2.6rem) 0;
+}
+.hero-art{position:absolute;inset:0;z-index:0}
+.hero-art svg{width:100%;height:100%;object-fit:cover}
+.hero-inner{position:relative;z-index:2;width:100%;max-width:var(--max);margin:0 auto;
+  padding-bottom:clamp(3rem,11vh,6.5rem)}
+/* le texte posé sur un carton d'exposition, devant le paysage */
+.hero-panel{
+  max-width:min(720px,100%);
+  background:rgba(253,247,234,.95);
+  border:var(--edge) solid var(--ink);
+  border-radius:var(--r);
+  box-shadow:12px 12px 0 var(--ink);
+  padding:clamp(1.5rem,3.4vw,2.7rem) clamp(1.4rem,3.4vw,2.7rem) clamp(1.7rem,3.6vw,2.9rem);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.55rem;
+  background:var(--paper-2);border:var(--edge) solid var(--ink);border-radius:100px;
+  padding:.4rem 1rem .44rem;font-size:.66rem;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;box-shadow:4px 4px 0 var(--aqua);margin-bottom:1.4rem;
+}
+.eyebrow b{width:8px;height:8px;border-radius:50%;background:var(--red);
+  animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.45}}
+
+h1{
+  font-family:var(--serif);
+  font-weight:800;
+  font-size:clamp(2.35rem,6.4vw,4.7rem);
+  line-height:.95;letter-spacing:-.042em;
+  max-width:16ch;
+}
+h1 em{font-style:italic;font-weight:600;color:var(--deep)}
+h1 .hl{position:relative;display:inline-block;z-index:0}
+h1 .hl::before{
+  content:"";position:absolute;left:-.06em;right:-.06em;bottom:.06em;height:.34em;z-index:-1;
+  background:var(--sun);border-radius:.4em .6em .5em .45em;transform:rotate(-1.2deg) scaleX(0);
+  transform-origin:left;animation:hlIn .8s .35s cubic-bezier(.2,1,.3,1) forwards;
+}
+@keyframes hlIn{to{transform:rotate(-1.2deg) scaleX(1)}}
+
+.lede{
+  margin-top:1.4rem;max-width:46ch;font-size:clamp(1rem,1.5vw,1.14rem);
+  color:var(--ink-soft);font-weight:400;
+}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1.9rem}
+.btn{
+  display:inline-flex;align-items:center;gap:.6rem;
+  border:var(--edge) solid var(--ink);border-radius:100px;
+  padding:.82rem 1.6rem;font-weight:600;font-size:.92rem;letter-spacing:.01em;
+  background:var(--pink);color:var(--paper-2);
+  box-shadow:5px 5px 0 var(--ink);
+  transition:transform .18s cubic-bezier(.2,1,.3,1),box-shadow .18s;
+}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:5px 5px 0 var(--aqua)}
+.btn.ghost:hover{box-shadow:8px 8px 0 var(--aqua)}
+.btn svg{width:16px;height:16px}
+
+.scroll-hint{
+  position:absolute;bottom:1.4rem;right:clamp(1.1rem,4vw,2.6rem);z-index:3;
+  display:flex;align-items:center;gap:.6rem;font-size:.64rem;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--ink-soft);
+}
+.scroll-hint i{display:block;width:2px;height:38px;background:var(--ink);opacity:.35;
+  animation:drip 2.4s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@media(max-width:720px){.scroll-hint{display:none}}
+
+/* ============================================================
+   BANDEAU DÉFILANT
+   ============================================================ */
+.marquee{
+  position:relative;z-index:3;
+  border-top:var(--edge) solid var(--ink);border-bottom:var(--edge) solid var(--ink);
+  background:var(--deep);color:var(--paper-2);overflow:hidden;padding:.85rem 0;
+}
+.marquee-track{display:flex;width:max-content;animation:slide 34s linear infinite}
+.marquee span{
+  font-family:var(--serif);font-weight:600;font-size:clamp(1rem,2.2vw,1.5rem);
+  letter-spacing:-.01em;padding:0 1.6rem;display:flex;align-items:center;gap:1.6rem;
+  white-space:nowrap;
+}
+.marquee span::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--sun);flex:none}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+section{position:relative;scroll-margin-top:84px}
+.wrap{max-width:var(--max);margin:0 auto;padding:clamp(4.5rem,11vw,8rem) clamp(1.1rem,4vw,2.6rem)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;
+  flex-wrap:wrap;margin-bottom:3.2rem}
+.sec-num{font-family:var(--serif);font-weight:700;font-size:.8rem;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--pink);display:block;margin-bottom:.7rem}
+h2{font-family:var(--serif);font-weight:800;font-size:clamp(2rem,5.2vw,3.6rem);
+  line-height:1.02;letter-spacing:-.035em;max-width:18ch}
+.sec-note{max-width:34ch;color:var(--ink-soft);font-size:.98rem}
+
+/* --- expertises ------------------------------------------- */
+#expertises{background:var(--paper-2);border-bottom:var(--edge) solid var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:1.7rem}
+@media(max-width:760px){.cards{grid-template-columns:1fr;gap:1.4rem}}
+.card{
+  position:relative;border:var(--edge) solid var(--ink);border-radius:var(--r);
+  background:var(--paper);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:7px 7px 0 var(--ink);
+  transition:transform .28s cubic-bezier(.2,1,.3,1),box-shadow .28s;
+}
+.card:hover{transform:translate(-4px,-6px);box-shadow:12px 14px 0 var(--ink)}
+.card-art{aspect-ratio:320/172;border-bottom:var(--edge) solid var(--ink);
+  position:relative;overflow:hidden}
+.card-art svg{width:100%;height:100%}
+.card-body{padding:1.35rem 1.4rem 1.6rem;display:flex;flex-direction:column;gap:.6rem;flex:1}
+.card h3{font-family:var(--serif);font-weight:700;font-size:1.32rem;letter-spacing:-.02em;line-height:1.15}
+.card p{font-size:.93rem;color:var(--ink-soft)}
+.card .tag{margin-top:auto;padding-top:.9rem;font-size:.63rem;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--deep)}
+
+/* --- approche --------------------------------------------- */
+#approche{background:var(--paper)}
+.steps{display:grid;gap:0;border:var(--edge) solid var(--ink);border-radius:var(--r);
+  overflow:hidden;background:var(--paper-2);box-shadow:9px 9px 0 var(--ink)}
+.step{display:grid;grid-template-columns:auto 1fr auto;gap:clamp(1.1rem,4vw,2.6rem);
+  align-items:center;padding:clamp(1.5rem,4vw,2.4rem);
+  border-bottom:var(--edge) solid var(--ink);transition:background .35s ease}
+.step:last-child{border-bottom:0}
+.step:nth-child(1){background:rgba(127,209,216,.3)}
+.step:nth-child(2){background:rgba(247,168,190,.34)}
+.step:nth-child(3){background:rgba(255,197,61,.3)}
+.step:nth-child(1):hover{background:rgba(127,209,216,.52)}
+.step:nth-child(2):hover{background:rgba(247,168,190,.55)}
+.step:nth-child(3):hover{background:rgba(255,197,61,.5)}
+/* le numéro : un aplat peint, légèrement de travers */
+.step-n{
+  display:grid;place-items:center;flex:none;
+  width:clamp(64px,9vw,92px);height:clamp(64px,9vw,92px);
+  border:var(--edge) solid var(--ink);border-radius:20px;
+  background:var(--pool);color:var(--paper-2);
+  font-family:var(--serif);font-weight:800;font-size:clamp(1.5rem,3.4vw,2.3rem);
+  line-height:1;letter-spacing:-.04em;
+  transform:rotate(-4deg);box-shadow:5px 5px 0 var(--ink);
+  transition:transform .3s cubic-bezier(.2,1,.3,1);
+}
+.step:hover .step-n{transform:rotate(3deg) scale(1.04)}
+.step:nth-child(2) .step-n{background:var(--orange);transform:rotate(3deg)}
+.step:nth-child(2):hover .step-n{transform:rotate(-3deg) scale(1.04)}
+.step:nth-child(3) .step-n{background:var(--leaf);transform:rotate(-2deg)}
+.step h3{font-family:var(--serif);font-weight:700;font-size:clamp(1.25rem,2.6vw,1.75rem);
+  letter-spacing:-.02em;margin-bottom:.35rem}
+.step p{font-size:.95rem;color:var(--ink-soft);max-width:52ch}
+.step-art{width:clamp(70px,10vw,120px);flex:none;opacity:.95}
+@media(max-width:820px){
+  .step{grid-template-columns:auto 1fr;gap:1.2rem}
+  .step-art{display:none}
+}
+
+/* --- chiffres --------------------------------------------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.2rem;
+  margin-top:3rem}
+.stat{border:var(--edge) solid var(--ink);border-radius:var(--r);padding:1.5rem 1.4rem;
+  background:var(--pool);color:var(--paper-2);box-shadow:6px 6px 0 var(--ink)}
+.stat:nth-child(2){background:var(--pink)}
+.stat:nth-child(3){background:var(--leaf)}
+.stat:nth-child(4){background:var(--violet)}
+.stat b{display:block;font-family:var(--serif);font-weight:800;font-size:clamp(2rem,4.6vw,2.9rem);
+  line-height:1;letter-spacing:-.04em}
+.stat span{display:block;margin-top:.5rem;font-size:.76rem;letter-spacing:.14em;
+  text-transform:uppercase;opacity:.92}
+
+/* --- contact ---------------------------------------------- */
+#contact{border-top:var(--edge) solid var(--ink);background:var(--sun);overflow:hidden}
+#contact .wrap{position:relative;z-index:2;text-align:center;max-width:820px}
+#contact h2{margin:0 auto;max-width:16ch}
+#contact .lede{margin-left:auto;margin-right:auto;color:#5a4712}
+.mail{
+  display:inline-block;margin-top:2rem;font-family:var(--serif);font-weight:700;
+  font-size:clamp(1.2rem,4.2vw,2.2rem);letter-spacing:-.03em;
+  border-bottom:5px solid var(--ink);padding-bottom:.15rem;
+  transition:color .2s,border-color .2s;
+}
+.mail:hover{color:var(--red);border-color:var(--red)}
+.soon{
+  display:inline-flex;align-items:center;gap:.6rem;margin-top:2.4rem;
+  background:var(--paper-2);border:var(--edge) solid var(--ink);border-radius:100px;
+  padding:.5rem 1.2rem;font-size:.68rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  box-shadow:4px 4px 0 var(--ink);
+}
+.soon i{width:9px;height:9px;border-radius:50%;background:var(--leaf);animation:pulse 2s ease-in-out infinite}
+.contact-sun{position:absolute;top:-90px;right:-80px;z-index:1;opacity:.55;pointer-events:none}
+.contact-sun svg{width:min(52vw,420px);height:auto}
+.contact-wave{position:relative;z-index:2;background:var(--pool);
+  border-top:var(--edge) solid var(--ink);height:clamp(92px,11vw,140px);overflow:hidden}
+.contact-wave svg{width:100%;height:100%}
+
+/* --- footer ----------------------------------------------- */
+footer{border-top:var(--edge) solid var(--ink);background:var(--ink);color:var(--paper)}
+.foot{max-width:var(--max);margin:0 auto;padding:2.6rem clamp(1.1rem,4vw,2.6rem);
+  display:flex;flex-wrap:wrap;gap:1.4rem;align-items:center;justify-content:space-between}
+.foot-brand{font-family:var(--serif);font-weight:800;font-size:1.5rem;letter-spacing:-.035em;
+  display:flex;align-items:center;gap:.6rem}
+.foot-brand .blob{background:var(--sun)}
+.foot p{font-size:.8rem;opacity:.66;max-width:40ch}
+.foot-swatch{display:flex;gap:.4rem}
+.foot-swatch i{width:22px;height:22px;border-radius:50%;display:block}
+
+/* --- reveal ----------------------------------------------- */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .75s cubic-bezier(.2,1,.3,1),transform .75s cubic-bezier(.2,1,.3,1)}
+.rv.in{opacity:1;transform:none}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+
+<body class="is-loading">
+
+<!-- filtres SVG partagés : tracé tremblé + aplats -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="wob" color-interpolation-filters="sRGB" x="-12%" y="-12%" width="124%" height="124%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="3" seed="9" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="wob-s" color-interpolation-filters="sRGB" x="-12%" y="-12%" width="124%" height="124%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ PRÉCHARGEUR ============ -->
+<div id="loader" role="status" aria-label="Chargement">
+  <div class="pool-wrap">
+    <div class="brand" aria-hidden="true">
+      <span style="animation-delay:.05s">W</span><span style="animation-delay:.12s">A</span><span style="animation-delay:.19s">I</span><span style="animation-delay:.26s">S</span>
+    </div>
+
+    <svg viewBox="0 0 520 300" fill="none" aria-hidden="true">
+      <!-- bassin -->
+      <rect x="10" y="60" width="500" height="228" rx="18" fill="#2CA6E0"/>
+      <rect x="10" y="60" width="500" height="228" rx="18" fill="none" stroke="#14283C" stroke-width="4"/>
+      <!-- ondes -->
+      <g filter="url(#wob-s)" stroke="#FDF7EA" stroke-width="6" stroke-linecap="round" opacity=".85">
+        <path d="M44 118q26-16 52 0t52 0 52 0 52 0 52 0 52 0 52 0"/>
+        <path d="M44 164q26-16 52 0t52 0 52 0 52 0 52 0 52 0 52 0" opacity=".8"/>
+        <path d="M44 210q26-16 52 0t52 0 52 0 52 0 52 0 52 0 52 0" opacity=".6"/>
+        <path d="M44 252q26-16 52 0t52 0 52 0 52 0 52 0 52 0 52 0" opacity=".4"/>
+      </g>
+      <!-- plongeoir -->
+      <path d="M300 60h188v22H300z" fill="#FFC53D" stroke="#14283C" stroke-width="4"/>
+      <path d="M470 4h18v58h-18z" fill="#F0567F" stroke="#14283C" stroke-width="4"/>
+      <!-- éclaboussure -->
+      <g id="splash" style="transform-origin:200px 150px">
+        <g filter="url(#wob-s)" fill="#FDF7EA">
+          <ellipse cx="200" cy="176" rx="66" ry="26"/>
+          <path d="M168 172c-6-30 4-58 18-76 4 24 2 48-4 72zM214 168c10-26 28-44 46-52-10 22-24 40-34 56zM142 186c-22-8-40-4-56 6 20 6 40 6 58 2zM254 184c22-10 44-10 62-2-20 10-42 12-60 8z"/>
+          <circle cx="126" cy="128" r="9"/><circle cx="268" cy="118" r="7"/>
+          <circle cx="94" cy="152" r="6"/><circle cx="300" cy="146" r="8"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="sub">Relations internationales &amp; géopolitique</div>
+    <div class="count" id="count">0</div>
+  </div>
+</div>
+
+<div id="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<!-- ============ NAV ============ -->
+<nav id="nav">
+  <a href="#top" class="logo" aria-label="Wais Consulting, accueil">
+    <span class="blob"></span>Wais <small>Consulting</small>
+  </a>
+  <div class="nav-links">
+    <a href="#expertises">Expertises</a>
+    <a href="#approche">Approche</a>
+    <a href="#contact" class="pill">Nous écrire</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ ...............................-->
+<header class="hero" id="top">
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none">
+      <!-- ciel -->
+      <rect width="1440" height="900" fill="#F7EFDF"/>
+      <rect width="1440" height="520" fill="#BFE6F5"/>
+      <!-- soleil -->
+      <g id="sun" style="transform-origin:1180px 190px">
+        <circle cx="1180" cy="190" r="112" fill="#FFC53D"/>
+        <g stroke="#F4762A" stroke-width="9" stroke-linecap="round" opacity=".9" filter="url(#wob-s)">
+          <path d="M1180 34v-34M1180 380v-34M1024 190h-34M1370 190h34M1070 80l-24-24M1290 300l24 24M1290 80l24-24M1070 300l-24 24"/>
+        </g>
+      </g>
+      <!-- collines -->
+      <g filter="url(#wob)">
+        <path d="M0 470q180-92 360-40t360-6 360-58 360 34v100H0z" fill="#7B5CD6"/>
+        <path d="M0 540q200-70 400-18t400-30 640 8v120H0z" fill="#F0567F"/>
+        <path d="M0 612q220-58 440 4t500-28 500 28v104H0z" fill="#F4762A"/>
+        <path d="M0 690q240-50 480 8t480-22 480 26v110H0z" fill="#4CAF6D"/>
+      </g>
+      <!-- route sinueuse -->
+      <path id="road" d="M-40 900c180-90 120-180 300-232s340 40 470-56 190-160 350-140" stroke="#F7EFDF"
+            stroke-width="34" fill="none" stroke-linecap="round" filter="url(#wob-s)" opacity=".92"/>
+      <path d="M-40 900c180-90 120-180 300-232s340 40 470-56 190-160 350-140" stroke="#14283C"
+            stroke-width="4" fill="none" stroke-dasharray="18 26" opacity=".35"/>
+      <!-- arbres -->
+      <g filter="url(#wob-s)">
+        <g>
+          <rect x="152" y="640" width="16" height="72" fill="#7A4B22"/>
+          <circle cx="160" cy="628" r="46" fill="#0E6BA8"/>
+          <circle cx="130" cy="652" r="30" fill="#2CA6E0"/>
+          <circle cx="192" cy="654" r="26" fill="#2CA6E0"/>
+        </g>
+        <g>
+          <rect x="1006" y="672" width="14" height="60" fill="#7A4B22"/>
+          <circle cx="1013" cy="660" r="38" fill="#14283C"/>
+          <circle cx="986" cy="682" r="24" fill="#4CAF6D"/>
+        </g>
+        <g>
+          <rect x="612" y="700" width="12" height="48" fill="#7A4B22"/>
+          <circle cx="618" cy="692" r="30" fill="#7B5CD6"/>
+        </g>
+      </g>
+      <!-- champ de vagues (premier plan, façon piscine) -->
+      <path d="M0 800h1440v100H0z" fill="#2CA6E0"/>
+      <g stroke="#F7EFDF" stroke-width="7" stroke-linecap="round" opacity=".8" filter="url(#wob-s)">
+        <path d="M40 840q30-18 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0"/>
+        <path d="M40 876q30-18 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0" opacity=".7"/>
+      </g>
+      <!-- nuages plats -->
+      <g fill="#FDF7EA" filter="url(#wob-s)" opacity=".95">
+        <ellipse cx="270" cy="150" rx="96" ry="34"/><ellipse cx="210" cy="160" rx="56" ry="24"/>
+        <ellipse cx="700" cy="98" rx="70" ry="26"/><ellipse cx="756" cy="106" rx="44" ry="18"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-panel">
+      <div class="eyebrow"><b></b>Cabinet conseil — Paris</div>
+      <h1>Lire le <span class="hl">monde</span>,<br>dessiner vos <em>trajectoires</em>.</h1>
+      <p class="lede">
+        Wais Consulting accompagne institutions, entreprises et organisations dans la lecture
+        des dynamiques géopolitiques et la conduite de leurs stratégies internationales.
+      </p>
+      <div class="cta-row">
+        <a href="#contact" class="btn">
+          Démarrer une conversation
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#expertises" class="btn ghost">Voir nos expertises</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint"><span>Défiler</span><i></i></div>
+</header>
+
+<!-- ============ BANDEAU ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Géopolitique</span><span>Diplomatie économique</span><span>Risque pays</span>
+    <span>Intelligence stratégique</span><span>Multilatéralisme</span><span>Négociation</span>
+    <span>Géopolitique</span><span>Diplomatie économique</span><span>Risque pays</span>
+    <span>Intelligence stratégique</span><span>Multilatéralisme</span><span>Négociation</span>
+  </div>
+</div>
+
+<!-- ============ EXPERTISES ============ -->
+<section id="expertises">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div>
+        <span class="sec-num">01 — Expertises</span>
+        <h2>Quatre manières de regarder le monde.</h2>
+      </div>
+      <p class="sec-note">
+        Une même méthode : croiser le temps long des rapports de force et l'urgence
+        des décisions à prendre.
+      </p>
+    </div>
+
+    <div class="cards">
+
+      <article class="card rv">
+        <div class="card-art" style="background:#BFE6F5">
+          <svg viewBox="0 0 320 172" fill="none" aria-hidden="true">
+            <circle cx="160" cy="92" r="64" fill="#2CA6E0"/>
+            <g filter="url(#wob-s)" stroke="#FDF7EA" stroke-width="4" fill="none" opacity=".9">
+              <ellipse cx="160" cy="92" rx="64" ry="26"/><ellipse cx="160" cy="92" rx="30" ry="64"/>
+              <path d="M96 92h128"/>
+            </g>
+            <path d="M126 62q22 16 44 2t38 10-24 32-46-4-12-40z" fill="#4CAF6D" filter="url(#wob-s)"/>
+            <circle cx="160" cy="92" r="64" fill="none" stroke="#14283C" stroke-width="4"/>
+            <circle cx="60" cy="40" r="16" fill="#FFC53D" stroke="#14283C" stroke-width="4"/>
+            <circle cx="266" cy="140" r="11" fill="#F0567F" stroke="#14283C" stroke-width="4"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h3>Analyse géopolitique</h3>
+          <p>Notes de situation, scénarios prospectifs et grilles de lecture des rapports de force régionaux.</p>
+          <span class="tag">Veille · Prospective</span>
+        </div>
+      </article>
+
+      <article class="card rv">
+        <div class="card-art" style="background:#F7A8BE">
+          <svg viewBox="0 0 320 172" fill="none" aria-hidden="true">
+            <g filter="url(#wob-s)">
+              <path d="M40 148q24-96 62-96t46 96z" fill="#F0567F"/>
+              <path d="M172 148q22-72 56-72t48 72z" fill="#7B5CD6"/>
+            </g>
+            <g stroke="#14283C" stroke-width="4" fill="none" stroke-linecap="round">
+              <path d="M102 56V30M228 78V50"/>
+            </g>
+            <path d="M102 26Q166 2 228 46" stroke="#FDF7EA" stroke-width="6" fill="none"
+                  stroke-linecap="round" filter="url(#wob-s)"/>
+            <circle cx="102" cy="26" r="12" fill="#FFC53D" stroke="#14283C" stroke-width="4"/>
+            <circle cx="228" cy="46" r="10" fill="#4CAF6D" stroke="#14283C" stroke-width="4"/>
+            <rect x="16" y="146" width="288" height="8" rx="4" fill="#14283C"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h3>Diplomatie &amp; influence</h3>
+          <p>Stratégies d'engagement auprès des États, des institutions et des organisations internationales.</p>
+          <span class="tag">Plaidoyer · Multilatéral</span>
+        </div>
+      </article>
+
+      <article class="card rv">
+        <div class="card-art" style="background:#FFC53D">
+          <svg viewBox="0 0 320 172" fill="none" aria-hidden="true">
+            <g filter="url(#wob)">
+              <path d="M0 150q60-84 120-40t100-52 100 46v46z" fill="#F4762A"/>
+              <path d="M0 158q70-46 140-8t180-18v40H0z" fill="#E24237"/>
+            </g>
+            <path d="M60 12l26 54-38-8 30 62" stroke="#14283C" stroke-width="7" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <g filter="url(#wob-s)" fill="#FDF7EA" opacity=".95">
+              <ellipse cx="232" cy="40" rx="52" ry="20"/><ellipse cx="196" cy="48" rx="30" ry="13"/>
+            </g>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h3>Risque pays &amp; conformité</h3>
+          <p>Évaluation des environnements politiques, sécuritaires et réglementaires avant implantation.</p>
+          <span class="tag">Due diligence · Sécurité</span>
+        </div>
+      </article>
+
+      <article class="card rv">
+        <div class="card-art" style="background:#7FD1D8">
+          <svg viewBox="0 0 320 172" fill="none" aria-hidden="true">
+            <rect x="14" y="26" width="292" height="130" rx="14" fill="#0E6BA8"/>
+            <g filter="url(#wob-s)" stroke="#FDF7EA" stroke-width="5" stroke-linecap="round" opacity=".9">
+              <path d="M36 58q22-14 44 0t44 0 44 0 44 0 44 0 44 0"/>
+              <path d="M36 96q22-14 44 0t44 0 44 0 44 0 44 0 44 0" opacity=".78"/>
+              <path d="M36 132q22-14 44 0t44 0 44 0 44 0 44 0 44 0" opacity=".55"/>
+            </g>
+            <path d="M40 140C86 100 120 132 168 90s76-22 116-62" stroke="#FFC53D" stroke-width="8"
+                  fill="none" stroke-linecap="round" filter="url(#wob-s)"/>
+            <circle cx="284" cy="30" r="13" fill="#F0567F" stroke="#14283C" stroke-width="4"/>
+            <rect x="14" y="26" width="292" height="130" rx="14" fill="none" stroke="#14283C" stroke-width="4"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h3>Stratégie internationale</h3>
+          <p>Conception et pilotage de trajectoires d'expansion, de partenariat et de négociation.</p>
+          <span class="tag">Croissance · Partenariats</span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ APPROCHE ============ -->
+<section id="approche">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div>
+        <span class="sec-num">02 — Approche</span>
+        <h2>Trois temps, une clarté.</h2>
+      </div>
+      <p class="sec-note">
+        Nous ne livrons pas des rapports : nous livrons une décision possible,
+        documentée et défendable.
+      </p>
+    </div>
+
+    <div class="steps rv">
+      <div class="step">
+        <div class="step-n">01</div>
+        <div>
+          <h3>Comprendre le terrain</h3>
+          <p>Entretiens, sources ouvertes, réseaux locaux. Nous partons de ce qui se joue réellement,
+             pas de ce qui se raconte.</p>
+        </div>
+        <svg class="step-art" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+          <circle cx="60" cy="54" r="34" fill="#0E6BA8"/>
+          <g filter="url(#wob-s)" stroke="#FDF7EA" stroke-width="3" fill="none">
+            <ellipse cx="60" cy="54" rx="34" ry="14"/><ellipse cx="60" cy="54" rx="16" ry="34"/>
+          </g>
+          <circle cx="60" cy="54" r="34" fill="none" stroke="#14283C" stroke-width="3"/>
+          <path d="M60 20v-8" stroke="#14283C" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="10" r="7" fill="#F0567F" stroke="#14283C" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="step">
+        <div class="step-n">02</div>
+        <div>
+          <h3>Cartographier les forces</h3>
+          <p>Acteurs, intérêts, dépendances, lignes de rupture. Une carte lisible des jeux de pouvoir
+             qui vous concernent.</p>
+        </div>
+        <svg class="step-art" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+          <g filter="url(#wob-s)">
+            <path d="M6 78q26-56 54-24t54-30v54z" fill="#7B5CD6"/>
+            <path d="M6 86q30-30 58-6t50-16v22H6z" fill="#F0567F"/>
+          </g>
+          <path d="M10 90q28-46 52-20t48-40" stroke="#FFC53D" stroke-width="5" fill="none"
+                stroke-linecap="round" filter="url(#wob-s)"/>
+          <circle cx="110" cy="30" r="8" fill="#4CAF6D" stroke="#14283C" stroke-width="3"/>
+          <circle cx="12" cy="88" r="7" fill="#FDF7EA" stroke="#14283C" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="step">
+        <div class="step-n">03</div>
+        <div>
+          <h3>Décider et accompagner</h3>
+          <p>Options chiffrées, scénarios de repli, appui à la négociation. Nous restons à vos côtés
+             jusqu'à l'exécution.</p>
+        </div>
+        <svg class="step-art" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+          <rect x="8" y="14" width="104" height="70" rx="12" fill="#2CA6E0"
+                stroke="#14283C" stroke-width="3"/>
+          <g filter="url(#wob-s)" stroke="#FDF7EA" stroke-width="4" stroke-linecap="round">
+            <path d="M22 36q14-9 28 0t28 0 28 0"/>
+            <path d="M22 60q14-9 28 0t28 0 28 0" opacity=".7"/>
+          </g>
+          <path d="M26 72 46 50l16 12 30-32" stroke="#FFC53D" stroke-width="6" fill="none"
+                stroke-linecap="round" stroke-linejoin="round" filter="url(#wob-s)"/>
+          <circle cx="94" cy="28" r="8" fill="#F0567F" stroke="#14283C" stroke-width="3"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stats rv">
+      <div class="stat"><b>360°</b><span>Lecture systémique</span></div>
+      <div class="stat"><b>48 h</b><span>Note de situation</span></div>
+      <div class="stat"><b>5</b><span>Continents couverts</span></div>
+      <div class="stat"><b>100 %</b><span>Confidentialité</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="contact-sun" aria-hidden="true">
+    <svg viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="120" fill="#F4762A"/>
+      <g stroke="#F0567F" stroke-width="12" stroke-linecap="round" filter="url(#wob-s)">
+        <path d="M200 40V4M200 396v-36M40 200H4M396 200h-36M84 84L58 58M342 342l-26-26M316 84l26-26M84 316l-26 26"/>
+      </g>
+    </svg>
+  </div>
+  <div class="wrap rv">
+    <span class="sec-num" style="color:#14283C">03 — Contact</span>
+    <h2>Parlons de votre horizon.</h2>
+    <p class="lede">
+      Le site complet est en cours de préparation. En attendant, écrivez-nous :
+      nous répondons à chaque message.
+    </p>
+    <a class="mail" href="mailto:contact@waisconsulting.com">contact@waisconsulting.com</a>
+    <div><span class="soon"><i></i>Nouveau site bientôt en ligne</span></div>
+  </div>
+  <div class="contact-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 140" preserveAspectRatio="none" fill="none">
+      <g stroke="#FDF7EA" stroke-width="9" stroke-linecap="round" filter="url(#wob-s)">
+        <path d="M-20 44q30-20 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0"/>
+        <path d="M-20 92q30-20 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0" opacity=".72"/>
+        <path d="M-20 134q30-20 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0" opacity=".45"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="foot">
+    <div>
+      <div class="foot-brand"><span class="blob"></span>Wais Consulting</div>
+      <p>Relations internationales, géopolitique et stratégie. Paris.</p>
+    </div>
+    <div class="foot-swatch" aria-hidden="true">
+      <i style="background:#2CA6E0"></i><i style="background:#FFC53D"></i>
+      <i style="background:#F0567F"></i><i style="background:#4CAF6D"></i>
+      <i style="background:#7B5CD6"></i>
+    </div>
+    <p>© <span id="yr">2026</span> Wais Consulting — Tous droits réservés.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- année ---------- */
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ---------- préchargeur ---------- */
+  var loader  = document.getElementById('loader');
+  var curtain = document.getElementById('curtain');
+  var countEl = document.getElementById('count');
+  var splash  = document.getElementById('splash');
+  var pct = 0, done = false, pageReady = false;
+  var start = Date.now();
+  var MIN = reduce ? 300 : 1900;
+
+  if (splash && !reduce) {
+    splash.style.opacity = '0';
+    splash.style.transition = 'transform .9s cubic-bezier(.2,1.2,.3,1), opacity .5s ease';
+    splash.style.transform = 'scale(.2) translateY(60px)';
+  }
+
+  var tick = setInterval(function(){
+    pct += Math.max(1, (100 - pct) * 0.06 + Math.random() * 2);
+    if (pct > 99) pct = 99;
+    if (pageReady) pct = 100;
+    countEl.textContent = Math.floor(pct);
+    if (splash && !reduce && pct > 42) {
+      splash.style.opacity = '1';
+      splash.style.transform = 'none';
+    }
+    if (pct >= 100) { clearInterval(tick); finish(); }
+  }, 40);
+
+  function ready(){
+    pageReady = true;
+    var wait = Math.max(0, MIN - (Date.now() - start));
+    setTimeout(function(){ pct = 100; }, wait);
+  }
+  if (document.readyState === 'complete') ready();
+  else window.addEventListener('load', ready);
+  setTimeout(ready, 6000); // filet de sécurité
+
+  function finish(){
+    if (done) return; done = true;
+    countEl.textContent = '100';
+    curtain.classList.add('curtain-in');
+    setTimeout(function(){
+      loader.style.display = 'none';
+      document.body.classList.remove('is-loading');
+      curtain.classList.remove('curtain-in');
+      curtain.classList.add('curtain-out');
+      setTimeout(function(){
+        curtain.classList.remove('curtain-out');
+        curtain.style.display = 'none';
+      }, 900);
+      reveal();
+    }, reduce ? 60 : 760);
+  }
+
+  /* ---------- apparitions au défilement ---------- */
+  var items = [].slice.call(document.querySelectorAll('.rv'));
+  function reveal(){
+    if (!('IntersectionObserver' in window) || reduce) {
+      items.forEach(function(el){ el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    items.forEach(function(el, i){ el.style.transitionDelay = (i % 4) * 0.08 + 's'; io.observe(el); });
+  }
+
+  /* ---------- nav + parallaxe ---------- */
+  var nav  = document.getElementById('nav');
+  var sun  = document.getElementById('sun');
+  var road = document.getElementById('road');
+  var ticking = false;
+
+  function onScroll(){
+    var y = window.pageYOffset || document.documentElement.scrollTop;
+    nav.classList.toggle('stuck', y > 24);
+    if (!reduce && y < window.innerHeight * 1.4) {
+      if (sun)  sun.style.transform  = 'translateY(' + (y * 0.24) + 'px) rotate(' + (y * 0.03) + 'deg)';
+      if (road) road.style.transform = 'translateY(' + (-y * 0.06) + 'px)';
+    }
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>
